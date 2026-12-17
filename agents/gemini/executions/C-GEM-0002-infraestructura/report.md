@@ -1,4 +1,4 @@
-# Ejecución C-GEM-0002 — report
+_# Ejecución C-GEM-0002 — report
 
 | Campo | Valor |
 |---|---|
@@ -44,4 +44,4 @@ Ninguna. Se respetaron estrictamente los límites del contrato C-GEM-0002.
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada
-Ninguno. Infraestructura limpia y testeada.
+Ninguno. Infraestructura limpia y testeada._
