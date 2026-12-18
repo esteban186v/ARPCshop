@@ -1,17 +1,44 @@
 package com.arpc.shop.core.di
 
 import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.arpc.shop.core.database.AppDatabase
+import com.arpc.shop.core.database.IngredientCategory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val databaseModule = module {
     single {
-        Room.databaseBuilder(
+        lateinit var db: AppDatabase
+        db = Room.databaseBuilder(
             androidContext(),
             AppDatabase::class.java,
             "arpc_shop.db"
-        ).build()
+        )
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addCallback(object : RoomDatabase.Callback() {
+                override fun onCreate(sqliteDb: SupportSQLiteDatabase) {
+                    super.onCreate(sqliteDb)
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val categories = AppDatabase.DEFAULT_CATEGORIES.map {
+                            IngredientCategory(name = it)
+                        }
+                        db.ingredientCategoryDao().insertAll(categories)
+                    }
+                }
+            })
+            .build()
+        db
     }
+
     single { get<AppDatabase>().testDao() }
+    single { get<AppDatabase>().recipeDao() }
+    single { get<AppDatabase>().ingredientDao() }
+    single { get<AppDatabase>().ingredientCategoryDao() }
+    single { get<AppDatabase>().recipeIngredientDao() }
+    single { get<AppDatabase>().recipeStepDao() }
 }

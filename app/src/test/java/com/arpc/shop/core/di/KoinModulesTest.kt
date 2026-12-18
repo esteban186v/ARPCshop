@@ -17,6 +17,11 @@ class KoinModulesTest {
     }
 
     @Test
+    fun repositoryModule_isDefined() {
+        assertNotNull(repositoryModule)
+    }
+
+    @Test
     fun coreModule_initializesSuccessfully() {
         assertNotNull(coreModule)
         val koinApp = koinApplication {
