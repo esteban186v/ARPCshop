@@ -8,12 +8,14 @@ import androidx.compose.runtime.setValue
 import com.arpc.shop.features.home.HomeScreen
 import com.arpc.shop.features.recetario.RecipeDetailScreen
 import com.arpc.shop.features.recetario.RecipeListScreen
+import com.arpc.shop.features.recetario.form.RecipeFormMode
+import com.arpc.shop.features.recetario.form.RecipeFormScreen
 
 sealed class Screen {
     data object Home : Screen()
     data object RecipeList : Screen()
     data class RecipeDetail(val recipeId: Long) : Screen()
-    data object RecipeForm : Screen()
+    data class RecipeForm(val mode: RecipeFormMode) : Screen()
 }
 
 @Composable
@@ -37,7 +39,7 @@ fun NavGraph() {
                     currentScreen = Screen.RecipeDetail(recipeId)
                 },
                 onAddRecipeClick = {
-                    currentScreen = Screen.RecipeForm
+                    currentScreen = Screen.RecipeForm(RecipeFormMode.Create)
                 }
             )
         }
@@ -48,10 +50,10 @@ fun NavGraph() {
                     currentScreen = Screen.Home
                 },
                 onEditClick = { recipeId ->
-                    // Form in C-GEM-0006
+                    currentScreen = Screen.RecipeForm(RecipeFormMode.Edit(recipeId))
                 },
                 onCreateVariantClick = { recipeId ->
-                    // Form in C-GEM-0006
+                    currentScreen = Screen.RecipeForm(RecipeFormMode.Variant(recipeId))
                 },
                 onDeleted = {
                     currentScreen = Screen.Home
@@ -59,7 +61,15 @@ fun NavGraph() {
             )
         }
         is Screen.RecipeForm -> {
-            currentScreen = Screen.RecipeList
+            RecipeFormScreen(
+                mode = screen.mode,
+                onBackClick = {
+                    currentScreen = Screen.RecipeList
+                },
+                onSaved = {
+                    currentScreen = Screen.RecipeList
+                }
+            )
         }
     }
 }
