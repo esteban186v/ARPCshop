@@ -10,12 +10,16 @@ import com.arpc.shop.features.recetario.RecipeDetailScreen
 import com.arpc.shop.features.recetario.RecipeListScreen
 import com.arpc.shop.features.recetario.form.RecipeFormMode
 import com.arpc.shop.features.recetario.form.RecipeFormScreen
+import com.arpc.shop.features.recetario.importing.ImportHelpScreen
+import com.arpc.shop.features.recetario.importing.RecipeImportScreen
 
 sealed class Screen {
     data object Home : Screen()
     data object RecipeList : Screen()
     data class RecipeDetail(val recipeId: Long) : Screen()
     data class RecipeForm(val mode: RecipeFormMode) : Screen()
+    data object RecipeImport : Screen()
+    data object ImportHelp : Screen()
 }
 
 @Composable
@@ -40,6 +44,9 @@ fun NavGraph() {
                 },
                 onAddRecipeClick = {
                     currentScreen = Screen.RecipeForm(RecipeFormMode.Create)
+                },
+                onImportClick = {
+                    currentScreen = Screen.RecipeImport
                 }
             )
         }
@@ -68,6 +75,26 @@ fun NavGraph() {
                 },
                 onSaved = {
                     currentScreen = Screen.RecipeList
+                }
+            )
+        }
+        is Screen.RecipeImport -> {
+            RecipeImportScreen(
+                onBackClick = {
+                    currentScreen = Screen.RecipeList
+                },
+                onNavigateToDetail = { recipeId ->
+                    currentScreen = Screen.RecipeDetail(recipeId)
+                },
+                onNavigateToHelp = {
+                    currentScreen = Screen.ImportHelp
+                }
+            )
+        }
+        is Screen.ImportHelp -> {
+            ImportHelpScreen(
+                onBackClick = {
+                    currentScreen = Screen.RecipeImport
                 }
             )
         }

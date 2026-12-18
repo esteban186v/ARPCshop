@@ -50,6 +50,8 @@ import com.arpc.shop.core.database.Recipe
 import com.arpc.shop.core.database.RecipeWithVariants
 import org.koin.androidx.compose.koinViewModel
 
+import androidx.compose.material.icons.filled.Info
+
 val CATEGORIES = listOf("desayuno", "merienda", "postre", "bebida", "almuerzo", "cena")
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,7 +59,8 @@ val CATEGORIES = listOf("desayuno", "merienda", "postre", "bebida", "almuerzo", 
 fun RecipeListScreen(
     viewModel: RecipeListViewModel = koinViewModel(),
     onRecipeClick: (Long) -> Unit,
-    onAddRecipeClick: () -> Unit
+    onAddRecipeClick: () -> Unit,
+    onImportClick: () -> Unit = {}
 ) {
     val recipesWithVariants by viewModel.recipesWithVariants.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
@@ -67,6 +70,11 @@ fun RecipeListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Recetario") },
+                actions = {
+                    IconButton(onClick = onImportClick) {
+                        Icon(imageVector = Icons.Default.Info, contentDescription = "Importar Receta")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
