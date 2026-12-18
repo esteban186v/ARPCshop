@@ -1,0 +1,19 @@
+NOMBRE: Tortilla Española Tradicional
+CATEGORIA: cena
+DIFICULTAD: facil
+TIEMPO: 35
+
+INGREDIENTES:
+- 4 unidades Papas grandes
+- 6 unidades Huevos
+- 1 unidad Cebolla mediana
+- 100 ml Aceite de oliva
+- Sal a gusto
+
+PASOS:
+1. Pelar las papas y la cebolla, y cortarlas en rodajas finas.
+2. Freír las papas y la cebolla en una sartén con aceite de oliva a fuego medio hasta que estén tiernas.
+3. Escurrir el aceite sobrante y colocar las papas y cebollas en un bol.
+4. Batir los huevos con sal, añadir las papas y cebollas, y mezclar bien.
+5. Verter la mezcla en una sartén caliente con unas gotas de aceite y cocinar a fuego lento durante 5 minutos por lado.
+6. Servir tibia o fría.
