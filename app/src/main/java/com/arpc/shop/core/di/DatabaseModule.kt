@@ -19,7 +19,12 @@ val databaseModule = module {
             AppDatabase::class.java,
             "arpc_shop.db"
         )
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addMigrations(
+                AppDatabase.MIGRATION_1_2,
+                AppDatabase.MIGRATION_2_3,
+                AppDatabase.MIGRATION_3_4,
+                AppDatabase.MIGRATION_2_4
+            )
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(sqliteDb: SupportSQLiteDatabase) {
                     super.onCreate(sqliteDb)
@@ -41,4 +46,8 @@ val databaseModule = module {
     single { get<AppDatabase>().ingredientCategoryDao() }
     single { get<AppDatabase>().recipeIngredientDao() }
     single { get<AppDatabase>().recipeStepDao() }
+    single { get<AppDatabase>().menuDao() }
+    single { get<AppDatabase>().menuDayDao() }
+    single { get<AppDatabase>().menuMealDao() }
+    single { get<AppDatabase>().preparationDao() }
 }

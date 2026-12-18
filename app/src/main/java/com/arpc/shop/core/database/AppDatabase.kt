@@ -12,9 +12,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Ingredient::class,
         IngredientCategory::class,
         RecipeIngredient::class,
-        RecipeStep::class
+        RecipeStep::class,
+        Menu::class,
+        MenuDay::class,
+        MenuMeal::class,
+        Preparation::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,6 +28,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun ingredientCategoryDao(): IngredientCategoryDao
     abstract fun recipeIngredientDao(): RecipeIngredientDao
     abstract fun recipeStepDao(): RecipeStepDao
+    abstract fun menuDao(): MenuDao
+    abstract fun menuDayDao(): MenuDayDao
+    abstract fun menuMealDao(): MenuMealDao
+    abstract fun preparationDao(): PreparationDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -84,6 +92,73 @@ abstract class AppDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_recipe_steps_recipeId` ON `recipe_steps` (`recipeId`)")
+            }
+        }
+
+        fun createPlannerTables(db: SupportSQLiteDatabase) {
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `menus` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `startDate` INTEGER NOT NULL,
+                    `endDate` INTEGER NOT NULL,
+                    `isTemplate` INTEGER NOT NULL,
+                    `createdAt` INTEGER NOT NULL,
+                    `updatedAt` INTEGER NOT NULL
+                )
+            """.trimIndent())
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `menu_days` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `menuId` INTEGER NOT NULL,
+                    `date` INTEGER NOT NULL,
+                    `dayOfWeek` INTEGER NOT NULL,
+                    FOREIGN KEY(`menuId`) REFERENCES `menus`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+            """.trimIndent())
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_menu_days_menuId` ON `menu_days` (`menuId`)")
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `menu_meals` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `menuDayId` INTEGER NOT NULL,
+                    `mealType` TEXT NOT NULL,
+                    `recipeId` INTEGER,
+                    FOREIGN KEY(`menuDayId`) REFERENCES `menu_days`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                    FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL
+                )
+            """.trimIndent())
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_menu_meals_menuDayId` ON `menu_meals` (`menuDayId`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_menu_meals_recipeId` ON `menu_meals` (`recipeId`)")
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `preparations` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `menuMealId` INTEGER NOT NULL,
+                    `preparedAt` INTEGER NOT NULL,
+                    `confirmed` INTEGER NOT NULL,
+                    FOREIGN KEY(`menuMealId`) REFERENCES `menu_meals`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+            """.trimIndent())
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_preparations_menuMealId` ON `preparations` (`menuMealId`)")
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createPlannerTables(db)
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createPlannerTables(db)
+            }
+        }
+
+        val MIGRATION_2_4 = object : Migration(2, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createPlannerTables(db)
             }
         }
 
