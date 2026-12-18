@@ -5,10 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.arpc.shop.features.home.HomeScreen
 import com.arpc.shop.features.recetario.RecipeDetailScreen
 import com.arpc.shop.features.recetario.RecipeListScreen
 
 sealed class Screen {
+    data object Home : Screen()
     data object RecipeList : Screen()
     data class RecipeDetail(val recipeId: Long) : Screen()
     data object RecipeForm : Screen()
@@ -16,9 +18,19 @@ sealed class Screen {
 
 @Composable
 fun NavGraph() {
-    var currentScreen by remember { mutableStateOf<Screen>(Screen.RecipeList) }
+    var currentScreen by remember { mutableStateOf<Screen>(Screen.Home) }
 
     when (val screen = currentScreen) {
+        is Screen.Home -> {
+            HomeScreen(
+                onRecipeClick = { recipeId ->
+                    currentScreen = Screen.RecipeDetail(recipeId)
+                },
+                onNavigateToRecipesList = {
+                    currentScreen = Screen.RecipeList
+                }
+            )
+        }
         is Screen.RecipeList -> {
             RecipeListScreen(
                 onRecipeClick = { recipeId ->
@@ -33,7 +45,7 @@ fun NavGraph() {
             RecipeDetailScreen(
                 recipeId = screen.recipeId,
                 onBackClick = {
-                    currentScreen = Screen.RecipeList
+                    currentScreen = Screen.Home
                 },
                 onEditClick = { recipeId ->
                     // Form in C-GEM-0006
@@ -42,12 +54,11 @@ fun NavGraph() {
                     // Form in C-GEM-0006
                 },
                 onDeleted = {
-                    currentScreen = Screen.RecipeList
+                    currentScreen = Screen.Home
                 }
             )
         }
         is Screen.RecipeForm -> {
-            // Form placeholder until C-GEM-0006
             currentScreen = Screen.RecipeList
         }
     }
