@@ -13,7 +13,7 @@
 | C-GEM-0007-importacion | SPEC-001 | T-011, T-012 | Gemini | APROBADO | OK | 2026-12-19 |
 | C-GEM-0008-homescreen | SPEC-001 | T-013 | Gemini | APROBADO | OK | 2026-12-18 |
 | C-GEM-0009-modelo-planificador | SPEC-002 | T-001, T-002 | Gemini | APROBADO | OK | 2026-12-19 |
-| C-GEM-0010-menu-lista-form | SPEC-002 | T-003, T-004 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
+| C-GEM-0010-menu-lista-form | SPEC-002 | T-003, T-004 | Gemini | EJECUTADO | PENDIENTE | 2026-12-19 |
 | C-GEM-0012-home-preparaciones | SPEC-002 | T-007, T-008 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
 
 ## Notas
