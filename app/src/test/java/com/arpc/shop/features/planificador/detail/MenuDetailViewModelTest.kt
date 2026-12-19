@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MenuDetailViewModelTest {
@@ -51,13 +52,15 @@ class MenuDetailViewModelTest {
         override suspend fun deleteByMenuMealId(menuMealId: Long) {}
     }
 
-    private class FakeRecipeRepository : RecipeRepository {
+    private class FakeRecipeRepository(
+        private val recipesList: List<Recipe> = emptyList()
+    ) : RecipeRepository {
         override suspend fun createRecipe(recipe: Recipe, ingredients: List<Pair<Long, Pair<String, String>>>, steps: List<String>): Long = 1L
         override suspend fun updateRecipe(recipe: Recipe, ingredients: List<Pair<Long, Pair<String, String>>>, steps: List<String>) {}
         override suspend fun deleteRecipe(id: Long) {}
         override suspend fun getRecipeById(id: Long): Recipe? = null
         override suspend fun getRecipeFull(id: Long): com.arpc.shop.core.database.RecipeFull? = null
-        override fun getAllRecipes(): Flow<List<Recipe>> = MutableStateFlow(emptyList())
+        override fun getAllRecipes(): Flow<List<Recipe>> = MutableStateFlow(recipesList)
         override fun getRecipesWithVariants(): Flow<List<com.arpc.shop.core.database.RecipeWithVariants>> = MutableStateFlow(emptyList())
     }
 
@@ -126,5 +129,29 @@ class MenuDetailViewModelTest {
         val viewModel = MenuDetailViewModel(1L, menuRepo, recipeRepo, prepDao, Dispatchers.Unconfined)
 
         assertEquals(1, viewModel.uiState.value.daysWithoutRecipes)
+    }
+
+    @Test
+    fun recipePicker_filtersByCategory() = runBlocking {
+        val recipes = listOf(
+            Recipe(id = 1L, name = "Tostadas", category = "desayuno", difficulty = "facil", prepTimeMinutes = 10),
+            Recipe(id = 2L, name = "Lentejas", category = "almuerzo", difficulty = "media", prepTimeMinutes = 40),
+            Recipe(id = 3L, name = "Zumo", category = "bebida", difficulty = "facil", prepTimeMinutes = 5),
+            Recipe(id = 4L, name = "Yogur", category = "desayuno", difficulty = "facil", prepTimeMinutes = 2)
+        )
+        val recipeRepo = FakeRecipeRepository(recipes)
+        val menuRepo = FakeMenuRepository(null)
+        val prepDao = FakePreparationDao()
+
+        val viewModel = MenuDetailViewModel(1L, menuRepo, recipeRepo, prepDao, Dispatchers.Unconfined)
+
+        val all = viewModel.allRecipes.value
+        val filtered = all.filter { it.category.equals("desayuno", ignoreCase = true) }
+
+        assertEquals(2, filtered.size)
+        assertTrue(filtered.any { it.id == 1L })
+        assertTrue(filtered.any { it.id == 4L })
+        assertTrue(filtered.none { it.id == 2L })
+        assertTrue(filtered.none { it.id == 3L })
     }
 }

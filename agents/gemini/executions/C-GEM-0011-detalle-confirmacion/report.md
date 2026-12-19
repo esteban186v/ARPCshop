@@ -1,14 +1,14 @@
-# Ejecución C-GEM-0011 — report
+# Ejecución C-GEM-0011 / R1 — report
 
 | Campo | Valor |
 |---|---|
-| Contrato | C-GEM-0011-detalle-confirmacion |
+| Contrato | C-GEM-0011-detalle-confirmacion (con R1) |
 | Agente | Gemini (Android Studio) |
 | Fecha | 2026-12-19 |
-| Rama / commits | feat/spec-002-menu-detalle · ba79af6 |
+| Rama / commits | feat/spec-002-menu-detalle · 15d1cf5, c18d6f4, ba79af6 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó la pantalla de detalle de menú con visualización de días y comidas ordenadas según el orden fijo requerido, asignación de recetas filtradas estrictamente por categoría mediante `RecipePickerDialog`, confirmación de preparación con registro de timestamp, indicador visual de estado y banner de alerta para días sin recetas asignadas.
+Se implementó la pantalla de detalle de menú con visualización de días y comidas ordenadas según el orden fijo requerido, asignación de recetas filtradas estrictamente por categoría mediante `RecipePickerDialog`, confirmación de preparación con registro de timestamp, indicador visual de estado y banner de alerta para días sin recetas asignadas. Se incorporó el test unitario `recipePicker_filtersByCategory` (AC-4), elevando el total de tests a 41.
 
 ## 2. Archivos creados / modificados (lista exacta) & Firma real de MenuMeal
 - `app/src/main/java/com/arpc/shop/features/planificador/detail/MenuDetailViewModel.kt`
@@ -16,7 +16,7 @@ Se implementó la pantalla de detalle de menú con visualización de días y com
 - `app/src/main/java/com/arpc/shop/features/planificador/detail/RecipePickerDialog.kt`
 - `app/src/main/java/com/arpc/shop/core/di/PlanificadorModule.kt`
 - `app/src/main/java/com/arpc/shop/navigation/NavGraph.kt`
-- `app/src/test/java/com/arpc/shop/features/planificador/detail/MenuDetailViewModelTest.kt`
+- `app/src/test/java/com/arpc/shop/features/planificador/detail/MenuDetailViewModelTest.kt` (incluye `recipePicker_filtersByCategory`)
 
 **Firma real de `MenuMeal.recipeId`**:
 `val recipeId: Long? = null` (es nullable de tipo `Long?`, permitiendo representar slots vacíos o sin asignar).
@@ -25,7 +25,7 @@ Se implementó la pantalla de detalle de menú con visualización de días y com
 | Comando | Resultado (OK/FALLA) | Log |
 |---|---|---|
 | `gradlew.bat :app:assembleDebug --console=plain` | OK | `logs/assembleDebug.log` |
-| `gradlew.bat :app:testDebugUnitTest --rerun-tasks --console=plain` | OK | `logs/testDebugUnitTest.log` (40 tests pasando) |
+| `gradlew.bat :app:testDebugUnitTest --rerun-tasks --console=plain` | OK | `logs/testDebugUnitTest.log` (41 tests pasando) |
 
 **Conteo exacto de tests por clase**:
 ```
@@ -37,7 +37,7 @@ Se implementó la pantalla de detalle de menú con visualización de días y com
 2 tests - com.arpc.shop.core.repository.MenuTemplateRepositoryTest
 3 tests - com.arpc.shop.core.repository.RecipeRepositoryTest
 2 tests - com.arpc.shop.features.home.HomeViewModelTest
-3 tests - com.arpc.shop.features.planificador.detail.MenuDetailViewModelTest
+4 tests - com.arpc.shop.features.planificador.detail.MenuDetailViewModelTest
 4 tests - com.arpc.shop.features.planificador.MenuFormViewModelTest
 4 tests - com.arpc.shop.features.recetario.form.RecipeFormViewModelTest
 5 tests - com.arpc.shop.features.recetario.importing.RecipeParserServiceTest
@@ -48,18 +48,18 @@ Se implementó la pantalla de detalle de menú con visualización de días y com
 ## 4. Autoevaluación de criterios de aceptación
 | AC | Cumple (sí/no/parcial) | Evidencia (test, log, captura) |
 |---|---|---|
-| AC-4: Picker muestra solo recetas de esa categoría | Sí | Implementado en `RecipePickerDialog` con filtrado estricto por categoría y búsqueda |
+| AC-4: Picker muestra solo recetas de esa categoría | Sí | Test `recipePicker_filtersByCategory` añadido y verificado en `MenuDetailViewModelTest.kt` |
 | AC-6: Detalle muestra días, comidas y recetas asignadas | Sí | Implementado en `MenuDetailScreen` y `MenuDetailViewModel` |
 | AC-7: Tocar receta asignada navega a su detalle | Sí | Conectado vía `onRecipeClick` en `NavGraph` |
 | AC-8: Marcar como preparada registra confirmación con timestamp | Sí | Integrado con `MenuRepository.confirmarPreparacion` y `PreparationDao` |
 | AC-10: Indicador visual distingue preparado de pendiente | Sí | Checkboxes e indicadores visuales en cada comida |
 | AC-14: Banner de alerta cuando hay días sin recetas asignadas | Sí | Implementado condicionalmente en `MenuDetailScreen` |
 | AC-Build: `gradlew :app:assembleDebug` compila | Sí | `BUILD SUCCESSFUL` en `logs/assembleDebug.log` |
-| AC-Test: `gradlew :app:testDebugUnitTest` pasa | Sí | 40 tests pasando en `logs/testDebugUnitTest.log` |
+| AC-Test: `gradlew :app:testDebugUnitTest` pasa (41 tests) | Sí | 41 tests pasando en `logs/testDebugUnitTest.log` |
 | AC-Scope: `git diff main...HEAD --name-only` respeta alcance | Sí | Verificado |
 
 ## 5. Desviaciones del contrato (qué, por qué)
-Ninguna.
+Ninguna. Se añadió el test unitario específico exigido por R1 para cerrar el hallazgo de cobertura en AC-4.
 
 ## 6. Bloqueos / preguntas para el auditor
 Ninguno.
@@ -69,5 +69,7 @@ Ninguno.
 
 ## 8. Salida literal de git log --oneline main..HEAD
 ```
+15d1cf5 docs: regenerar artefactos en texto plano (C-GEM-0010-R1)
+c18d6f4 docs(planificador): add execution report and diff.patch for C-GEM-0011
 ba79af6 feat(planificador): implement MenuDetailScreen, MenuDetailViewModel, RecipePickerDialog, navigation and tests for C-GEM-0011
 ```

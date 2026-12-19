@@ -15,6 +15,8 @@
 | C-GEM-0009-modelo-planificador | SPEC-002 | T-001, T-002 | Gemini | APROBADO | OK | 2026-12-19 |
 | C-GEM-0010-menu-lista-form | SPEC-002 | T-003, T-004 | Gemini | EJECUTADO | PENDIENTE | 2026-12-19 |
 | C-GEM-0012-home-preparaciones | SPEC-002 | T-007, T-008 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
+| C-GEM-0010-menu-lista-form | SPEC-002 | T-003, T-004 | Gemini | RECHAZADO | Violación de alcance (HomeScreen) | 2026-12-19 |
+| C-GEM-0010-R1-scope-fix | SPEC-002 | T-003, T-004 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
 | C-GEM-0011-detalle-confirmacion | SPEC-002 | T-005, T-006, T-011 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
 
 

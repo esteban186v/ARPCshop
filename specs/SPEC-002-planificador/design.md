@@ -36,7 +36,7 @@
 **MenuMeal (comida de menú)**
 | Campo | Tipo | Notas |
 |---|---|---|
-| id | Long (PK) | Auto-generado |
+| recipeId | Long? (FK) | Nullable. Null = slot sin receta asignada |
 | menuDayId | Long (FK) | CASCADE delete |
 | mealType | String | Enum: desayuno, merienda, postre, bebida, almuerzo, cena |
 | recipeId | Long (FK) | Referencia a Recipe |
