@@ -9,13 +9,13 @@
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
+> Task :app:mergeDebugResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:javaPreCompileDebug
-> Task :app:mergeDebugResources
 > Task :app:processDebugResources
 > Task :app:kspDebugKotlin
 
@@ -32,5 +32,5 @@ w: file:///C:/Users/esteb/dev/ARPCshop/app/src/main/java/com/arpc/shop/features/
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
-BUILD SUCCESSFUL in 24s
+BUILD SUCCESSFUL in 31s
 25 actionable tasks: 25 executed
