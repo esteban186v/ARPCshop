@@ -30,6 +30,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.arpc.shop.core.database.Recipe
 
+internal fun filterRecipesForMeal(
+    recipes: List<Recipe>,
+    mealType: String,
+    searchQuery: String = ""
+): List<Recipe> = recipes.filter { recipe ->
+    recipe.category.equals(mealType, ignoreCase = true) &&
+        (searchQuery.isBlank() || recipe.name.contains(searchQuery, ignoreCase = true))
+}
+
 @Composable
 fun RecipePickerDialog(
     mealType: String,
@@ -40,12 +49,8 @@ fun RecipePickerDialog(
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
-    // Strict category filtering + search query filtering
     val filteredRecipes = remember(recipes, mealType, searchQuery) {
-        recipes.filter { recipe ->
-            recipe.category.equals(mealType, ignoreCase = true) &&
-                    (searchQuery.isBlank() || recipe.name.contains(searchQuery, ignoreCase = true))
-        }
+        filterRecipesForMeal(recipes, mealType, searchQuery)
     }
 
     Dialog(onDismissRequest = onDismiss) {

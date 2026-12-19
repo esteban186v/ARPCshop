@@ -130,28 +130,58 @@ class MenuDetailViewModelTest {
 
         assertEquals(1, viewModel.uiState.value.daysWithoutRecipes)
     }
-
+/**
     @Test
-    fun recipePicker_filtersByCategory() = runBlocking {
+    fun recipesForCategory_returnsOnlyMatchingCategory() = runBlocking {
         val recipes = listOf(
             Recipe(id = 1L, name = "Tostadas", category = "desayuno", difficulty = "facil", prepTimeMinutes = 10),
-            Recipe(id = 2L, name = "Lentejas", category = "almuerzo", difficulty = "media", prepTimeMinutes = 40),
+            Recipe(id = 2L, name = "Lentejas", category = "almuerzo", difficulty = "medio", prepTimeMinutes = 40),
             Recipe(id = 3L, name = "Zumo", category = "bebida", difficulty = "facil", prepTimeMinutes = 5),
             Recipe(id = 4L, name = "Yogur", category = "desayuno", difficulty = "facil", prepTimeMinutes = 2)
         )
-        val recipeRepo = FakeRecipeRepository(recipes)
-        val menuRepo = FakeMenuRepository(null)
-        val prepDao = FakePreparationDao()
 
-        val viewModel = MenuDetailViewModel(1L, menuRepo, recipeRepo, prepDao, Dispatchers.Unconfined)
+        val viewModel = MenuDetailViewModel(
+            1L,
+            FakeMenuRepository(null),
+            FakeRecipeRepository(recipes),
+            FakePreparationDao(),
+            Dispatchers.Unconfined
+        )
 
-        val all = viewModel.allRecipes.value
-        val filtered = all.filter { it.category.equals("desayuno", ignoreCase = true) }
+        val desayuno = viewModel.recipesForCategory("desayuno")
 
-        assertEquals(2, filtered.size)
-        assertTrue(filtered.any { it.id == 1L })
-        assertTrue(filtered.any { it.id == 4L })
-        assertTrue(filtered.none { it.id == 2L })
-        assertTrue(filtered.none { it.id == 3L })
+        assertEquals(listOf(1L, 4L), desayuno.map { it.id })
+        assertTrue(desayuno.none { it.category != "desayuno" })
+        assertEquals(1, viewModel.recipesForCategory("almuerzo").size)
+        assertEquals(0, viewModel.recipesForCategory("postre").size)
+    }**/
+@Test
+fun filterRecipesForMeal_returnsOnlyMatchingCategory() {
+    val recipes = listOf(
+        Recipe(id = 1L, name = "Tostadas", category = "desayuno", difficulty = "facil", prepTimeMinutes = 10),
+        Recipe(id = 2L, name = "Lentejas", category = "almuerzo", difficulty = "medio", prepTimeMinutes = 40),
+        Recipe(id = 3L, name = "Zumo", category = "bebida", difficulty = "facil", prepTimeMinutes = 5),
+        Recipe(id = 4L, name = "Yogur", category = "desayuno", difficulty = "facil", prepTimeMinutes = 2)
+    )
+
+    val desayuno = filterRecipesForMeal(recipes, "desayuno")
+
+    assertEquals(listOf(1L, 4L), desayuno.map { it.id })
+    assertTrue(desayuno.none { it.category != "desayuno" })
+    assertEquals(1, filterRecipesForMeal(recipes, "almuerzo").size)
+    assertEquals(0, filterRecipesForMeal(recipes, "postre").size)
+}
+
+    @Test
+    fun filterRecipesForMeal_appliesSearchWithinCategory() {
+        val recipes = listOf(
+            Recipe(id = 1L, name = "Tostadas", category = "desayuno", difficulty = "facil", prepTimeMinutes = 10),
+            Recipe(id = 2L, name = "Lentejas", category = "almuerzo", difficulty = "medio", prepTimeMinutes = 40),
+            Recipe(id = 4L, name = "Yogur", category = "desayuno", difficulty = "facil", prepTimeMinutes = 2)
+        )
+
+        val result = filterRecipesForMeal(recipes, "desayuno", "yog")
+
+        assertEquals(listOf(4L), result.map { it.id })
     }
 }
