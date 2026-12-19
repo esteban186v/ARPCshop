@@ -5,7 +5,7 @@
 | Contrato | C-GEM-0010-menu-lista-form (R1) |
 | Agente | Gemini (Android Studio) |
 | Fecha | 2026-12-19 |
-| Rama / commits | feat/spec-002-menu-ui · 26cc8b2 |
+| Rama / commits | feat/spec-002-menu-ui · 56dd26e, 26cc8b2 |
 
 ## 1. Resumen (máx. 5 líneas)
 Se implementó y corrigió el alcance del contrato C-GEM-0010. Se restauró `HomeScreen.kt` a la versión exacta de `main` (corrigiendo la desviación de alcance detectada en la revisión), manteniendo intactos `MenuListScreen`, `MenuListViewModel`, `MenuFormScreen`, `MenuFormViewModel`, rutas en `NavGraph` y `PlanificadorModule`. Se verificaron build y tests unitarios (44 tests pasando).
@@ -33,15 +33,21 @@ Se implementó y corrigió el alcance del contrato C-GEM-0010. Se restauró `Hom
 | AC-R1: `git diff main...HEAD --name-only` excluye HomeScreen.kt | Sí | Verificado por git diff |
 | AC-R2: `gradlew.bat :app:assembleDebug` compila | Sí | `BUILD SUCCESSFUL` en `logs/assembleDebug.log` |
 | AC-R3: `gradlew.bat :app:testDebugUnitTest` pasa (≥37 tests) | Sí | 44 tests pasando en `logs/testDebugUnitTest.log` |
-| AC-R4: report.md incluye hashes de commit reales | Sí | Commit `26cc8b2` registrado |
+| AC-R4: report.md incluye hashes de commit reales | Sí | Commits `56dd26e`, `26cc8b2` registrados |
 | AC-R5: report.md sección 5 documenta la desviación | Sí | Documentado abajo |
 | AC-R6: Trabajo del planificador intacto | Sí | Verificado |
 
 ## 5. Desviaciones del contrato (qué, por qué)
-Durante la primera iteración de C-GEM-0010 se modificó `HomeScreen.kt` fuera de su alcance (reservado para C-GEM-0012). En este contrato de rework (C-GEM-0010-R1), se restauró `HomeScreen.kt` a la versión de `main` y se ajustó `NavGraph.kt` para compilar correctamente, alineándose estrictamente con los límites de alcance.
+Durante la primera iteración de C-GEM-0010 se modificó `HomeScreen.kt` fuera de su alcance (reservado para C-GEM-0012). En este contrato de rework (C-GEM-0010-R1), se restauró `HomeScreen.kt` a la versión de `main` y se ajustó `NavGraph.kt` para compilar correctamente, alineándose estrictamente con los límites de alcance. Los archivos de auditoría (`review.md` y `STATUS.md`) no fueron modificados por el agente.
 
 ## 6. Bloqueos / preguntas para el auditor
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada
 Ninguno.
+
+## 8. Salida literal de git log --oneline main..HEAD
+```
+56dd26e fix(planificador): complete C-GEM-0010-R1 scope fix by restoring HomeScreen and updating deliverables
+26cc8b2 feat(planificador): implement MenuListScreen, MenuFormScreen, ViewModels, navigation and unit tests for C-GEM-0010 (scope fixed)
+```
