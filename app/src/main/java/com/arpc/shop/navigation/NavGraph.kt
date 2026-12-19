@@ -56,9 +56,6 @@ fun NavGraph() {
                 },
                 onNavigateToRecipesList = {
                     currentScreen = Screen.RecipeList
-                },
-                onNavigateToMenuList = {
-                    currentScreen = Screen.MenuList
                 }
             )
         }
