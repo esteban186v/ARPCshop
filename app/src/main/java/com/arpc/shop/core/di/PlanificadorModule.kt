@@ -6,6 +6,7 @@ import com.arpc.shop.core.repository.MenuTemplateRepository
 import com.arpc.shop.core.repository.MenuTemplateRepositoryImpl
 import com.arpc.shop.features.planificador.MenuFormViewModel
 import com.arpc.shop.features.planificador.MenuListViewModel
+import com.arpc.shop.features.planificador.detail.MenuDetailViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -14,4 +15,5 @@ val planificadorModule = module {
     single<MenuTemplateRepository> { MenuTemplateRepositoryImpl(get(), get(), get()) }
     viewModel { MenuListViewModel(get()) }
     viewModel { MenuFormViewModel(get()) }
+    viewModel { parameters -> MenuDetailViewModel(parameters.get(), get(), get(), get()) }
 }

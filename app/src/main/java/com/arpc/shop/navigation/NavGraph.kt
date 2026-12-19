@@ -1,30 +1,14 @@
 package com.arpc.shop.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.arpc.shop.features.home.HomeScreen
 import com.arpc.shop.features.planificador.MenuFormScreen
 import com.arpc.shop.features.planificador.MenuListScreen
+import com.arpc.shop.features.planificador.detail.MenuDetailScreen
 import com.arpc.shop.features.recetario.RecipeDetailScreen
 import com.arpc.shop.features.recetario.RecipeListScreen
 import com.arpc.shop.features.recetario.form.RecipeFormMode
@@ -144,49 +128,17 @@ fun NavGraph() {
             )
         }
         is Screen.MenuDetail -> {
-            MenuDetailPlaceholderScreen(
+            MenuDetailScreen(
                 menuId = screen.menuId,
                 onBackClick = {
                     currentScreen = Screen.MenuList
-                }
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MenuDetailPlaceholderScreen(
-    menuId: Long,
-    onBackClick: () -> Unit
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Detalle de Menú ($menuId)") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "Detalle del menú y asignación de recetas (Disponible en C-GEM-0011).",
-                style = MaterialTheme.typography.bodyLarge
+                onRecipeClick = { recipeId ->
+                    currentScreen = Screen.RecipeDetail(recipeId)
+                },
+                onNavigateToRecipesList = {
+                    currentScreen = Screen.RecipeList
+                }
             )
         }
     }
