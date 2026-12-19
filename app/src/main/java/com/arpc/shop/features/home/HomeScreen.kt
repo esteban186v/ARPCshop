@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.arpc.shop.core.database.MenuMealWithPreparation
 import com.arpc.shop.core.database.Recipe
 import org.koin.androidx.compose.koinViewModel
 
@@ -41,9 +43,11 @@ import org.koin.androidx.compose.koinViewModel
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
     onRecipeClick: (Long) -> Unit,
-    onNavigateToRecipesList: () -> Unit
+    onNavigateToRecipesList: () -> Unit,
+    onNavigateToMenuList: () -> Unit
 ) {
     val recentRecipes by viewModel.recentRecipes.collectAsState()
+    val todayPreparations by viewModel.todayPreparations.collectAsState()
 
     Scaffold(
         topBar = {
@@ -70,6 +74,58 @@ fun HomeScreen(
             )
 
             Spacer(modifier = Modifier.height(24.dp))
+
+            // Section: Preparaciones de hoy
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Preparaciones de hoy",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                if (todayPreparations.isEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "No hay preparaciones planificadas para hoy.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(onClick = onNavigateToMenuList) {
+                                Text("Ir al planificador")
+                            }
+                        }
+                    }
+                } else {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        todayPreparations.forEach { item ->
+                            TodayPreparationItem(
+                                item = item,
+                                onTogglePreparation = { mealId, confirmed ->
+                                    viewModel.togglePreparation(mealId, confirmed)
+                                },
+                                onRecipeClick = onRecipeClick
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
 
             // Section: Recetas Recientes
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -125,8 +181,72 @@ fun HomeScreen(
                 Button(onClick = onNavigateToRecipesList) {
                     Text("Ir al recetario")
                 }
-                OutlinedButton(onClick = onNavigateToRecipesList) {
-                    Text("Explorar")
+                OutlinedButton(onClick = onNavigateToMenuList) {
+                    Text("Planificador")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TodayPreparationItem(
+    item: MenuMealWithPreparation,
+    onTogglePreparation: (Long, Boolean) -> Unit,
+    onRecipeClick: (Long) -> Unit
+) {
+    val isConfirmed = item.preparation?.confirmed == true
+    val recipe = item.recipe
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isConfirmed) {
+                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Checkbox(
+                    checked = isConfirmed,
+                    onCheckedChange = { checked ->
+                        onTogglePreparation(item.meal.id, checked)
+                    }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    Text(
+                        text = item.meal.mealType.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    if (recipe != null) {
+                        Text(
+                            text = recipe.name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.clickable { onRecipeClick(recipe.id) },
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    } else {
+                        Text(
+                            text = "Sin receta asignada",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

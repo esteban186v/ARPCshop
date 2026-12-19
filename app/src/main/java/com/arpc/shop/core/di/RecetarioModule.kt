@@ -11,7 +11,7 @@ import org.koin.dsl.module
 
 val recetarioModule = module {
     single { RecipeParserService(get(), get()) }
-    viewModel { HomeViewModel(get()) }
+    viewModel { HomeViewModel(get(), get()) }
     viewModel { RecipeListViewModel(get()) }
     viewModel { RecipeDetailViewModel(get()) }
     viewModel { RecipeFormViewModel(get(), get(), get()) }

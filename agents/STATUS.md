@@ -17,8 +17,9 @@
 | C-GEM-0012-home-preparaciones | SPEC-002 | T-007, T-008 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
 | C-GEM-0010-menu-lista-form | SPEC-002 | T-003, T-004 | Gemini | RECHAZADO | Violación de alcance (HomeScreen) | 2026-12-19 |
 | C-GEM-0010-R1-scope-fix | SPEC-002 | T-003, T-004 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
-| C-GEM-0011-detalle-confirmacion | SPEC-002 | T-005, T-006, T-011 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
-
+| C-GEM-0011-detalle-confirmacion | SPEC-002 | T-005, T-006, T-011 | Gemini | APROBADO | OK | 2026-12-19 |
+| C-GEM-0011-R1-test-ac4 | SPEC-002 | T-005 | Auditor+Usuario | APROBADO | OK | 2026-12-19 |
+| C-GEM-0012-home-preparaciones | SPEC-002 | T-007, T-008 | Gemini | EMITIDO | PENDIENTE | 2026-12-19 |
 
 
 ## Notas
