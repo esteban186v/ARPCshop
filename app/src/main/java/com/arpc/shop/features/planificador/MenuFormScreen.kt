@@ -1,5 +1,8 @@
 package com.arpc.shop.features.planificador
 
+import kotlinx.coroutines.launch
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -39,11 +42,24 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MenuFormScreen(
+    templateId: Long? = null,
     viewModel: MenuFormViewModel = koinViewModel(),
     onBackClick: () -> Unit,
     onSaved: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    LaunchedEffect(templateId) { viewModel.openForm(templateId) }
+    val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    fun pickDate(value: Long, update: (Long) -> Unit) {
+        val date = java.util.Calendar.getInstance().apply { timeInMillis = value }
+        android.app.DatePickerDialog(context, { _, year, month, day ->
+            date.clear()
+            date.set(year, month, day)
+            update(date.timeInMillis)
+        }, date.get(java.util.Calendar.YEAR), date.get(java.util.Calendar.MONTH),
+            date.get(java.util.Calendar.DAY_OF_MONTH)).show()
+    }
     val dateFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale("es", "ES")) }
 
     val daysOfWeek = listOf(
@@ -80,6 +96,10 @@ fun MenuFormScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            state.source?.let { Text("Creando desde plantilla: $it", style = MaterialTheme.typography.titleMedium) }
+            if (state.incomplete) {
+                Text("Hay comidas sin receta. Si se eliminó una receta, podrás reemplazarla en el nuevo menú.")
+            }
             if (state.errors.isNotEmpty()) {
                 Column(
                     modifier = Modifier
@@ -105,25 +125,14 @@ fun MenuFormScreen(
                 singleLine = true
             )
 
-            // Start Date Display & Quick modifiers or inputs
-            OutlinedTextField(
-                value = dateFormatter.format(Date(state.startDate)),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Fecha de Inicio (dd/MM/yyyy)") },
-                modifier = Modifier.fillMaxWidth(),
-                supportingText = { Text("Timestamp actual: ${state.startDate}") }
-            )
-
-            // End Date Display
-            OutlinedTextField(
-                value = dateFormatter.format(Date(state.endDate)),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Fecha de Fin (dd/MM/yyyy)") },
-                modifier = Modifier.fillMaxWidth(),
-                supportingText = { Text("Por defecto 7 días de duración") }
-            )
+            OutlinedButton(
+                onClick = { pickDate(state.startDate, viewModel::updateStartDate) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Inicio · ${dateFormatter.format(Date(state.startDate))}") }
+            OutlinedButton(
+                onClick = { pickDate(state.endDate, viewModel::updateEndDate) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Fin · ${dateFormatter.format(Date(state.endDate))}") }
 
             // Buttons to adjust dates easily for testing/usage
             Row(
@@ -132,13 +141,13 @@ fun MenuFormScreen(
             ) {
                 Button(
                     onClick = {
-                        val current = state.startDate
+                        val current = System.currentTimeMillis()
                         viewModel.updateStartDate(current)
                         viewModel.updateEndDate(current + 6L * 24 * 60 * 60 * 1000)
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Reiniciar 7 días")
+                    Text("Desde hoy")
                 }
                 Button(
                     onClick = {
@@ -177,7 +186,8 @@ fun MenuFormScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = { viewModel.saveMenu(onSaved) },
+                enabled = !state.saving && (templateId == null || state.source != null),
+                onClick = { viewModel.saveMenu { scope.launch { onSaved() } } },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Guardar Menú")

@@ -1,5 +1,8 @@
 package com.arpc.shop.features.planificador.detail
 
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,10 +53,11 @@ import java.util.Locale
 @Composable
 fun MenuDetailScreen(
     menuId: Long,
-    viewModel: MenuDetailViewModel = koinViewModel(parameters = { parametersOf(menuId) }),
+    viewModel: MenuDetailViewModel = koinViewModel(key = "detail-$menuId", parameters = { parametersOf(menuId) }),
     onBackClick: () -> Unit,
     onRecipeClick: (Long) -> Unit,
-    onNavigateToRecipesList: () -> Unit
+    onNavigateToRecipesList: () -> Unit,
+    onNavigateToTemplates: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val recipes by viewModel.allRecipes.collectAsState()
@@ -74,10 +78,35 @@ fun MenuDetailScreen(
         )
     }
 
+    val messages = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var showSave by remember { mutableStateOf(false) }
+    if (showSave) {
+        com.arpc.shop.features.planificador.template.SaveAsTemplateDialog(
+            initialName = uiState.menu?.name.orEmpty(),
+            onDismiss = { showSave = false },
+            onSave = { name ->
+                showSave = false
+                scope.launch {
+                    val saved = runCatching { viewModel.saveAsTemplate(name) }.getOrDefault(0L)
+                    messages.showSnackbar(if (saved > 0) "Plantilla guardada" else "No se pudo guardar la plantilla")
+                }
+            }
+        )
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(messages) },
         topBar = {
             TopAppBar(
                 title = { Text(uiState.menu?.name ?: "Detalle de Menú") },
+                actions = {
+                    TextButton(enabled = uiState.menu != null, onClick = { showSave = true }) {
+                        Text("Guardar como plantilla")
+                    }
+                    TextButton(onClick = onNavigateToTemplates) {
+                        Text("Plantillas")
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")

@@ -34,7 +34,8 @@ class MenuDetailViewModel(
     private val menuRepository: MenuRepository,
     private val recipeRepository: RecipeRepository,
     private val preparationDao: PreparationDao,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val templates: com.arpc.shop.core.repository.MenuTemplateRepository? = null
 ) : ViewModel() {
 
     val allRecipes: StateFlow<List<Recipe>> = recipeRepository.getAllRecipes()
@@ -86,6 +87,9 @@ class MenuDetailViewModel(
             started = SharingStarted.Eagerly,
             initialValue = MenuDetailUiState()
         )
+
+    suspend fun saveAsTemplate(name: String): Long =
+        requireNotNull(templates).guardarComoPlantilla(menuId, name.trim())
 
     fun assignRecipe(menuMealId: Long, recipeId: Long) {
         viewModelScope.launch(dispatcher) {

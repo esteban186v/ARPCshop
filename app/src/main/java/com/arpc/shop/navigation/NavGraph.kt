@@ -24,7 +24,8 @@ sealed class Screen {
     data object RecipeImport : Screen()
     data object ImportHelp : Screen()
     data object MenuList : Screen()
-    data object MenuForm : Screen()
+    data object Templates : Screen()
+    data class MenuForm(val templateId: Long? = null) : Screen()
     data class MenuDetail(val menuId: Long) : Screen()
 }
 
@@ -116,14 +117,21 @@ fun NavGraph() {
                     currentScreen = Screen.MenuDetail(menuId)
                 },
                 onCreateMenuClick = {
-                    currentScreen = Screen.MenuForm
+                    currentScreen = Screen.MenuForm()
                 }
+            )
+        }
+        is Screen.Templates -> {
+            com.arpc.shop.features.planificador.template.TemplateListScreen(
+                onBackClick = { currentScreen = Screen.MenuList },
+                onTemplateClick = { currentScreen = Screen.MenuForm(it) }
             )
         }
         is Screen.MenuForm -> {
             MenuFormScreen(
+                templateId = screen.templateId,
                 onBackClick = {
-                    currentScreen = Screen.MenuList
+                    currentScreen = if (screen.templateId == null) Screen.MenuList else Screen.Templates
                 },
                 onSaved = {
                     currentScreen = Screen.MenuList
@@ -141,6 +149,9 @@ fun NavGraph() {
                 },
                 onNavigateToRecipesList = {
                     currentScreen = Screen.RecipeList
+                },
+                onNavigateToTemplates = {
+                    currentScreen = Screen.Templates
                 }
             )
         }
