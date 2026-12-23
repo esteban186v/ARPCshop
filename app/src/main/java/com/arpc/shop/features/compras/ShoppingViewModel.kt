@@ -74,6 +74,7 @@ class ShoppingViewModel(
                 val end = last.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1
                 val existing = shoppingRepository.getShoppingItems().first()
                     .associateBy { it.id }
+                val conversions = shoppingRepository.getConversions().first()
                 val menus = menuRepository.obtenerTodosLosMenus().first()
                     .filter { !it.isTemplate && it.endDate >= start && it.startDate <= end }
                 val menuDays = menus.flatMap { menu ->
@@ -88,23 +89,27 @@ class ShoppingViewModel(
                                 ingredientAmounts += ShoppingIngredientAmount(
                                     name = ingredient.ingredient.name,
                                     quantity = ingredient.recipeIngredient.quantity,
-                                    unit = ingredient.recipeIngredient.unit
+                                    unit = ingredient.recipeIngredient.unit,
+                                    ingredientId = ingredient.ingredient.id,
+                                    canonicalUnit = ingredient.ingredient.canonicalUnit
                                 )
                             }
                         }
                     }
                 }
-                val generated = aggregateShoppingIngredients(ingredientAmounts).map { ingredient ->
+                val generated = aggregateShoppingIngredients(ingredientAmounts, conversions).map { ingredient ->
                     val normalizedName = ingredient.name.lowercase()
                     val normalizedUnit = ingredient.unit.lowercase()
-                    val id = "generated:$normalizedName:$normalizedUnit"
+                    val id = "generated:${ingredient.ingredientId ?: normalizedName}:$normalizedUnit"
                     ShoppingItemEntity(
                         id = id,
                         ingredientName = ingredient.name.replaceFirstChar { it.uppercase() },
                         quantity = ingredient.quantity.toString(),
                         unit = ingredient.unit,
                         isPurchased = existing[id]?.isPurchased ?: false,
-                        periodName = first.month.name.lowercase().replaceFirstChar { it.uppercase() } + " " + first.year
+                        periodName = first.month.name.lowercase().replaceFirstChar { it.uppercase() } + " " + first.year,
+                        ingredientId = ingredient.ingredientId,
+                        quantityValue = ingredient.quantity
                     )
                 }
                 shoppingRepository.replaceGeneratedShoppingItems(generated)

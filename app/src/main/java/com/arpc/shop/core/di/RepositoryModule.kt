@@ -14,5 +14,5 @@ val repositoryModule = module {
     single<RecipeRepository> { RecipeRepositoryImpl(get(), get(), get()) }
     single<IngredientRepository> { IngredientRepositoryImpl(get()) }
     single<IngredientCategoryRepository> { IngredientCategoryRepositoryImpl(get()) }
-    single<ShoppingRepository> { ShoppingRepositoryImpl(get()) }
+    single<ShoppingRepository> { ShoppingRepositoryImpl(get(), get()) }
 }

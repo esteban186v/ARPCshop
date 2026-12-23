@@ -44,7 +44,8 @@ class RoomPersistenceTest {
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
                 AppDatabase.MIGRATION_2_4,
-                AppDatabase.MIGRATION_4_5
+                AppDatabase.MIGRATION_4_5,
+                AppDatabase.MIGRATION_5_6
             )
             .build()
     }
@@ -53,7 +54,7 @@ class RoomPersistenceTest {
     fun verifyRealDiskPersistenceAcrossDatabaseReopen() = runBlocking {
         // Step 1: Open real disk database and insert items
         var db = openDatabase()
-        var repo = ShoppingRepositoryImpl(db.shoppingDao())
+        var repo = ShoppingRepositoryImpl(db.shoppingDao(), db.unitConversionDao())
 
         val shoppingItem = ShoppingItemEntity(
             id = "disk_shop_1",
@@ -108,7 +109,7 @@ class RoomPersistenceTest {
 
         // Step 3: Reopen database from disk and verify persistence
         db = openDatabase()
-        repo = ShoppingRepositoryImpl(db.shoppingDao())
+        repo = ShoppingRepositoryImpl(db.shoppingDao(), db.unitConversionDao())
 
         val items = repo.getShoppingItems().first()
         assertEquals(1, items.size)
@@ -141,7 +142,7 @@ class RoomPersistenceTest {
 
         // Step 6: Reopen and verify reverted state on disk
         db = openDatabase()
-        repo = ShoppingRepositoryImpl(db.shoppingDao())
+        repo = ShoppingRepositoryImpl(db.shoppingDao(), db.unitConversionDao())
 
         val updatedItems = repo.getShoppingItems().first()
         assertEquals(true, updatedItems[0].isPurchased)

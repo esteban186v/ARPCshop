@@ -1,10 +1,13 @@
 ﻿agents/STATUS.md
+agents/gemini/contracts/C-GEM-0025-R1-cableado.md
 agents/gemini/contracts/C-GEM-0025-cimiento-datos.md
 agents/gemini/executions/C-GEM-0025-cimiento-datos/changed-files.txt
 agents/gemini/executions/C-GEM-0025-cimiento-datos/logs/assembleDebug.log
 agents/gemini/executions/C-GEM-0025-cimiento-datos/logs/testDebugUnitTest.log
+agents/gemini/executions/C-GEM-0025-cimiento-datos/report.md
 app/schemas/com.arpc.shop.core.database.AppDatabase/6.json
 app/src/androidTest/java/com/arpc/shop/MigrationTest.kt
+app/src/androidTest/java/com/arpc/shop/RoomPersistenceTest.kt
 app/src/main/java/com/arpc/shop/core/database/AppDatabase.kt
 app/src/main/java/com/arpc/shop/core/database/Ingredient.kt
 app/src/main/java/com/arpc/shop/core/database/QuantityConversion.kt
@@ -13,6 +16,12 @@ app/src/main/java/com/arpc/shop/core/database/StockItemEntity.kt
 app/src/main/java/com/arpc/shop/core/database/UnitConversionDao.kt
 app/src/main/java/com/arpc/shop/core/database/UnitConversionEntity.kt
 app/src/main/java/com/arpc/shop/core/di/DatabaseModule.kt
+app/src/main/java/com/arpc/shop/core/di/RepositoryModule.kt
+app/src/main/java/com/arpc/shop/core/repository/ShoppingRepository.kt
 app/src/main/java/com/arpc/shop/features/compras/ShoppingIngredientAggregation.kt
+app/src/main/java/com/arpc/shop/features/compras/ShoppingViewModel.kt
 app/src/test/java/com/arpc/shop/core/database/QuantityConversionTest.kt
+app/src/test/java/com/arpc/shop/core/database/ShoppingPersistenceTest.kt
+app/src/test/java/com/arpc/shop/features/compras/ShoppingIngredientAggregationTest.kt
+app/src/test/java/com/arpc/shop/features/compras/ShoppingViewModelConversionTest.kt
 specs/SPEC-006-compras-stock-precios/requirements.md

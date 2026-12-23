@@ -26,12 +26,12 @@ to this project's gradle.properties.
 > Task :app:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
-> Task :app:javaPreCompileDebugUnitTest
-> Task :app:mergeDebugResources
 > Task :app:processDebugResources
 > Task :app:kspDebugKotlin
 
@@ -53,5 +53,5 @@ w: file:///C:/Users/esteb/dev/ARPCshop/app/src/main/java/com/arpc/shop/navigatio
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
-BUILD SUCCESSFUL in 36s
+BUILD SUCCESSFUL in 35s
 25 actionable tasks: 25 executed

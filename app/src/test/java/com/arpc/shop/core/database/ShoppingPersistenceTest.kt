@@ -83,6 +83,8 @@ class ShoppingPersistenceTest {
         override suspend fun addPriceObservation(price: PriceObservationEntity) {
             prices.value = prices.value + price
         }
+
+        override fun getConversions(): Flow<List<UnitConversionEntity>> = MutableStateFlow(emptyList())
     }
 
     @Test

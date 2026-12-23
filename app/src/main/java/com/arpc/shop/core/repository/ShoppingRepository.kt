@@ -6,6 +6,8 @@ import com.arpc.shop.core.database.ShoppingItemEntity
 import com.arpc.shop.core.database.StockAdjustmentEntity
 import com.arpc.shop.core.database.StockItemEntity
 import com.arpc.shop.core.database.StoreEntity
+import com.arpc.shop.core.database.UnitConversionDao
+import com.arpc.shop.core.database.UnitConversionEntity
 import kotlinx.coroutines.flow.Flow
 
 interface ShoppingRepository {
@@ -28,10 +30,13 @@ interface ShoppingRepository {
 
     fun getPriceObservations(): Flow<List<PriceObservationEntity>>
     suspend fun addPriceObservation(price: PriceObservationEntity)
+
+    fun getConversions(): Flow<List<UnitConversionEntity>>
 }
 
 class ShoppingRepositoryImpl(
-    private val shoppingDao: ShoppingDao
+    private val shoppingDao: ShoppingDao,
+    private val unitConversionDao: UnitConversionDao
 ) : ShoppingRepository {
 
     override fun getShoppingItems(): Flow<List<ShoppingItemEntity>> = shoppingDao.getAllShoppingItems()
@@ -92,4 +97,6 @@ class ShoppingRepositoryImpl(
     override suspend fun addPriceObservation(price: PriceObservationEntity) {
         shoppingDao.insertPriceObservation(price)
     }
+
+    override fun getConversions(): Flow<List<UnitConversionEntity>> = unitConversionDao.getAllConversionsFlow()
 }

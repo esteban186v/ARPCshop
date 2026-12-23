@@ -1,6 +1,8 @@
 package com.arpc.shop
 
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import com.arpc.shop.core.database.AppDatabase
 import org.junit.Assert.assertEquals
@@ -52,7 +54,16 @@ class MigrationTest {
         val name = "migration-test-v5-v6"
         context.deleteDatabase(name)
         try {
-            context.openOrCreateDatabase(name, 0, null).use { db ->
+            val helper = FrameworkSQLiteOpenHelperFactory().create(
+                SupportSQLiteOpenHelper.Configuration.builder(context)
+                    .name(name)
+                    .callback(object : SupportSQLiteOpenHelper.Callback(5) {
+                        override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {}
+                        override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                    })
+                    .build()
+            )
+            helper.writableDatabase.use { db ->
                 AppDatabase.createPlannerTables(db)
                 AppDatabase.createShoppingTables(db)
                 db.execSQL("CREATE TABLE IF NOT EXISTS `ingredients` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `categoryId` INTEGER)")

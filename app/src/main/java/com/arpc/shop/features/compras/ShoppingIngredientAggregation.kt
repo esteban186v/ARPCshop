@@ -26,7 +26,7 @@ internal fun aggregateShoppingIngredients(
     amounts: Iterable<ShoppingIngredientAmount>,
     conversions: List<UnitConversionEntity> = emptyList()
 ): List<AggregatedShoppingIngredient> {
-    data class GroupKey(val ingredientId: Long?, val normalizedName: String, val canonicalUnit: String)
+    data class GroupKey(val ingredientId: Long?, val normalizedName: String?, val canonicalUnit: String)
 
     val validGroups = linkedMapOf<GroupKey, Double>()
     val groupNames = linkedMapOf<GroupKey, Pair<String, String>>()
@@ -41,7 +41,21 @@ internal fun aggregateShoppingIngredients(
             return@forEach
         }
 
-        val targetUnit = item.canonicalUnit?.trim()?.ifEmpty { null } ?: unit
+        val targetUnit = item.canonicalUnit?.trim()?.ifEmpty { null }
+
+        if (targetUnit == null) {
+            conflicts.add(
+                AggregatedShoppingIngredient(
+                    name = name,
+                    quantity = rawQty,
+                    unit = unit,
+                    ingredientId = item.ingredientId,
+                    isConflict = true,
+                    originalQuantity = item.quantity
+                )
+            )
+            return@forEach
+        }
 
         val converted = convertToCanonical(
             quantity = rawQty,
@@ -52,7 +66,11 @@ internal fun aggregateShoppingIngredients(
         )
 
         if (converted != null) {
-            val key = GroupKey(item.ingredientId, name.lowercase(), targetUnit.lowercase())
+            val key = if (item.ingredientId != null) {
+                GroupKey(item.ingredientId, null, targetUnit.lowercase())
+            } else {
+                GroupKey(null, name.lowercase(), targetUnit.lowercase())
+            }
             groupNames.putIfAbsent(key, name to targetUnit)
             validGroups[key] = (validGroups[key] ?: 0.0) + converted
         } else {
