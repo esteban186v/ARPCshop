@@ -1,37 +1,84 @@
 package com.arpc.shop.features.compras
 
+import com.arpc.shop.core.database.UnitConversionEntity
+import com.arpc.shop.core.database.convertToCanonical
+
 /** One ingredient amount requested by a planned meal. */
 internal data class ShoppingIngredientAmount(
     val name: String,
     val quantity: String,
-    val unit: String
+    val unit: String,
+    val ingredientId: Long? = null,
+    val canonicalUnit: String? = null
 )
 
 internal data class AggregatedShoppingIngredient(
     val name: String,
     val quantity: Double,
-    val unit: String
+    val unit: String,
+    val ingredientId: Long? = null,
+    val isConflict: Boolean = false,
+    val originalQuantity: String = ""
 )
 
 /** Sums numeric quantities for the same ingredient and unit, ignoring invalid or incomplete rows. */
 internal fun aggregateShoppingIngredients(
-    amounts: Iterable<ShoppingIngredientAmount>
+    amounts: Iterable<ShoppingIngredientAmount>,
+    conversions: List<UnitConversionEntity> = emptyList()
 ): List<AggregatedShoppingIngredient> {
-    data class Key(val normalizedName: String, val normalizedUnit: String)
+    data class GroupKey(val ingredientId: Long?, val normalizedName: String, val canonicalUnit: String)
 
-    val names = linkedMapOf<Key, Pair<String, String>>()
-    val totals = linkedMapOf<Key, Double>()
+    val validGroups = linkedMapOf<GroupKey, Double>()
+    val groupNames = linkedMapOf<GroupKey, Pair<String, String>>()
+    val conflicts = mutableListOf<AggregatedShoppingIngredient>()
+
     amounts.forEach { item ->
         val name = item.name.trim()
         val unit = item.unit.trim()
-        val quantity = item.quantity.trim().replace(',', '.').toDoubleOrNull()
-        if (name.isEmpty() || unit.isEmpty() || quantity == null || !quantity.isFinite()) return@forEach
-        val key = Key(name.lowercase(), unit.lowercase())
-        names.putIfAbsent(key, name to unit)
-        totals[key] = (totals[key] ?: 0.0) + quantity
+        val rawQty = item.quantity.trim().replace(',', '.').toDoubleOrNull()
+
+        if (name.isEmpty() || unit.isEmpty() || rawQty == null || !rawQty.isFinite()) {
+            return@forEach
+        }
+
+        val targetUnit = item.canonicalUnit?.trim()?.ifEmpty { null } ?: unit
+
+        val converted = convertToCanonical(
+            quantity = rawQty,
+            fromUnit = unit,
+            canonicalUnit = targetUnit,
+            conversions = conversions,
+            ingredientId = item.ingredientId
+        )
+
+        if (converted != null) {
+            val key = GroupKey(item.ingredientId, name.lowercase(), targetUnit.lowercase())
+            groupNames.putIfAbsent(key, name to targetUnit)
+            validGroups[key] = (validGroups[key] ?: 0.0) + converted
+        } else {
+            conflicts.add(
+                AggregatedShoppingIngredient(
+                    name = name,
+                    quantity = rawQty,
+                    unit = unit,
+                    ingredientId = item.ingredientId,
+                    isConflict = true,
+                    originalQuantity = item.quantity
+                )
+            )
+        }
     }
-    return totals.map { (key, quantity) ->
-        val (name, unit) = names.getValue(key)
-        AggregatedShoppingIngredient(name, quantity, unit)
+
+    val aggregatedList = validGroups.map { (key, totalQty) ->
+        val (name, targetUnit) = groupNames.getValue(key)
+        AggregatedShoppingIngredient(
+            name = name,
+            quantity = totalQty,
+            unit = targetUnit,
+            ingredientId = key.ingredientId,
+            isConflict = false
+        )
     }
+
+    return aggregatedList + conflicts
 }

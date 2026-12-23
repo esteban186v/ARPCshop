@@ -21,9 +21,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StockItemEntity::class,
         StockAdjustmentEntity::class,
         StoreEntity::class,
-        PriceObservationEntity::class
+        PriceObservationEntity::class,
+        UnitConversionEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -38,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun menuMealDao(): MenuMealDao
     abstract fun preparationDao(): PreparationDao
     abstract fun shoppingDao(): ShoppingDao
+    abstract fun unitConversionDao(): UnitConversionDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -228,6 +230,82 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 createShoppingTables(db)
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 1. Add columns to ingredients
+                db.execSQL("ALTER TABLE `ingredients` ADD COLUMN `canonicalUnit` TEXT NOT NULL DEFAULT 'unidad'")
+                db.execSQL("ALTER TABLE `ingredients` ADD COLUMN `unitFamily` TEXT NOT NULL DEFAULT 'contable'")
+
+                // 2. Add columns to stock_items
+                db.execSQL("ALTER TABLE `stock_items` ADD COLUMN `ingredientId` INTEGER DEFAULT NULL REFERENCES `ingredients`(`id`) ON DELETE SET NULL")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_items_ingredientId` ON `stock_items` (`ingredientId`)")
+
+                // 3. Add columns to shopping_items
+                db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `ingredientId` INTEGER DEFAULT NULL REFERENCES `ingredients`(`id`) ON DELETE SET NULL")
+                db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `quantityValue` REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `stockAtGeneration` REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `minAtGeneration` REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `toBuyQuantity` REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_ingredientId` ON `shopping_items` (`ingredientId`)")
+
+                // 4. Create unit_conversions table
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `unit_conversions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `fromUnit` TEXT NOT NULL,
+                        `toUnit` TEXT NOT NULL,
+                        `factor` REAL NOT NULL,
+                        `ingredientId` INTEGER,
+                        FOREIGN KEY(`ingredientId`) REFERENCES `ingredients`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_unit_conversions_ingredientId` ON `unit_conversions` (`ingredientId`)")
+
+                // 5. Populate universal conversions
+                db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('kg', 'g', 1000.0, NULL)")
+                db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('g', 'g', 1.0, NULL)")
+                db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('mg', 'g', 0.001, NULL)")
+                db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('l', 'ml', 1000.0, NULL)")
+                db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('ml', 'ml', 1.0, NULL)")
+                db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('unidad', 'unidad', 1.0, NULL)")
+
+                // 6. Match ingredientId by case-insensitive name match
+                db.execSQL("""
+                    UPDATE stock_items
+                    SET ingredientId = (
+                        SELECT id FROM ingredients
+                        WHERE LOWER(TRIM(ingredients.name)) = LOWER(TRIM(stock_items.ingredientName))
+                        LIMIT 1
+                    )
+                """.trimIndent())
+
+                db.execSQL("""
+                    UPDATE shopping_items
+                    SET ingredientId = (
+                        SELECT id FROM ingredients
+                        WHERE LOWER(TRIM(ingredients.name)) = LOWER(TRIM(shopping_items.ingredientName))
+                        LIMIT 1
+                    )
+                """.trimIndent())
+
+                // Parse quantityValue for shopping_items
+                db.execSQL("""
+                    UPDATE shopping_items
+                    SET quantityValue = CAST(quantity AS REAL)
+                    WHERE CAST(quantity AS REAL) IS NOT NULL
+                """.trimIndent())
+
+                val unmappedStock = db.query("SELECT COUNT(*) FROM stock_items WHERE ingredientId IS NULL").use {
+                    if (it.moveToFirst()) it.getInt(0) else 0
+                }
+                val unmappedShopping = db.query("SELECT COUNT(*) FROM shopping_items WHERE ingredientId IS NULL").use {
+                    if (it.moveToFirst()) it.getInt(0) else 0
+                }
+
+                android.util.Log.i("Migration_5_6", "Unmapped rows during migration: Stock=$unmappedStock, Shopping=$unmappedShopping")
             }
         }
 

@@ -24,7 +24,8 @@ val databaseModule = module {
                 AppDatabase.MIGRATION_2_3,
                 AppDatabase.MIGRATION_3_4,
                 AppDatabase.MIGRATION_2_4,
-                AppDatabase.MIGRATION_4_5
+                AppDatabase.MIGRATION_4_5,
+                AppDatabase.MIGRATION_5_6
             )
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(sqliteDb: SupportSQLiteDatabase) {
@@ -52,4 +53,5 @@ val databaseModule = module {
     single { get<AppDatabase>().menuMealDao() }
     single { get<AppDatabase>().preparationDao() }
     single { get<AppDatabase>().shoppingDao() }
+    single { get<AppDatabase>().unitConversionDao() }
 }

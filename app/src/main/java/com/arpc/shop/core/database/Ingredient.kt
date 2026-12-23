@@ -21,5 +21,7 @@ data class Ingredient(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val name: String,
-    val categoryId: Long? = null
+    val categoryId: Long? = null,
+    val canonicalUnit: String = "unidad",
+    val unitFamily: String = "contable" // masa | volumen | contable
 )
