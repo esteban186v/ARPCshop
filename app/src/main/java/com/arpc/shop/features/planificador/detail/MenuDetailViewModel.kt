@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.combine
 
 data class MenuDetailUiState(
     val menu: Menu? = null,
@@ -34,7 +34,8 @@ class MenuDetailViewModel(
     private val menuRepository: MenuRepository,
     private val recipeRepository: RecipeRepository,
     private val preparationDao: PreparationDao,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val templates: com.arpc.shop.core.repository.MenuTemplateRepository? = null
 ) : ViewModel() {
 
     val allRecipes: StateFlow<List<Recipe>> = recipeRepository.getAllRecipes()
@@ -45,7 +46,7 @@ class MenuDetailViewModel(
         )
 
     val uiState: StateFlow<MenuDetailUiState> = menuRepository.obtenerMenuConDias(menuId)
-        .map { menuWithDays ->
+        .combine(preparationDao.observeMenu(menuId)) { menuWithDays, preparations ->
             val menu = menuWithDays?.menu
             val rawDays = menuWithDays?.days?.sortedBy { it.day.date } ?: emptyList()
             
@@ -57,17 +58,7 @@ class MenuDetailViewModel(
                 dayWithMeals.copy(meals = sortedMeals)
             }
 
-            // Fetch preparations for all meals
-            val prepMap = mutableMapOf<Long, Preparation>()
-            days.forEach { day ->
-                day.meals.forEach { mealWithRecipe ->
-                    val mealId = mealWithRecipe.meal.id
-                    val prep = runBlocking { preparationDao.getByMenuMealId(mealId) }
-                    if (prep != null) {
-                        prepMap[mealId] = prep
-                    }
-                }
-            }
+            val prepMap = preparations.associateBy { it.menuMealId }
 
             val daysWithoutRecipes = days.count { day ->
                 day.meals.none { it.recipe != null && it.meal.recipeId != null }
@@ -86,6 +77,9 @@ class MenuDetailViewModel(
             started = SharingStarted.Eagerly,
             initialValue = MenuDetailUiState()
         )
+
+    suspend fun saveAsTemplate(name: String): Long =
+        requireNotNull(templates).guardarComoPlantilla(menuId, name.trim())
 
     fun assignRecipe(menuMealId: Long, recipeId: Long) {
         viewModelScope.launch(dispatcher) {

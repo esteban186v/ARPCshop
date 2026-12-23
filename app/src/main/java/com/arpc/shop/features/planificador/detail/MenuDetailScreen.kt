@@ -1,5 +1,9 @@
 package com.arpc.shop.features.planificador.detail
 
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +23,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,10 +53,11 @@ import java.util.Locale
 @Composable
 fun MenuDetailScreen(
     menuId: Long,
-    viewModel: MenuDetailViewModel = koinViewModel(parameters = { parametersOf(menuId) }),
+    viewModel: MenuDetailViewModel = koinViewModel(key = "detail-$menuId", parameters = { parametersOf(menuId) }),
     onBackClick: () -> Unit,
     onRecipeClick: (Long) -> Unit,
-    onNavigateToRecipesList: () -> Unit
+    onNavigateToRecipesList: () -> Unit,
+    onNavigateToTemplates: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val recipes by viewModel.allRecipes.collectAsState()
@@ -74,10 +78,44 @@ fun MenuDetailScreen(
         )
     }
 
+    val messages = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var showSave by remember { mutableStateOf(false) }
+    if (showSave) {
+        com.arpc.shop.features.planificador.template.SaveAsTemplateDialog(
+            initialName = uiState.menu?.name.orEmpty(),
+            onDismiss = { showSave = false },
+            onSave = { name ->
+                showSave = false
+                scope.launch {
+                    val saved = runCatching { viewModel.saveAsTemplate(name) }.getOrDefault(0L)
+                    messages.showSnackbar(if (saved > 0) "Plantilla guardada" else "No se pudo guardar la plantilla")
+                }
+            }
+        )
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(messages) },
         topBar = {
             TopAppBar(
                 title = { Text(uiState.menu?.name ?: "Detalle de Menú") },
+                actions = {
+                    var expanded by remember { mutableStateOf(false) }
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Opciones de plantillas")
+                    }
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Guardar como plantilla") },
+                            enabled = uiState.menu != null,
+                            onClick = { expanded = false; showSave = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Plantillas") },
+                            onClick = { expanded = false; onNavigateToTemplates() }
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -152,7 +190,6 @@ fun MenuDetailScreen(
                             preparations = uiState.preparations,
                             onMealClick = { meal -> selectedMealForPicker = meal },
                             onClearRecipe = { mealId -> viewModel.clearRecipe(mealId) },
-                            onConfirmPreparation = { mealId, confirmed -> viewModel.confirmPreparation(mealId, confirmed) },
                             onRecipeClick = onRecipeClick
                         )
                     }
@@ -169,7 +206,6 @@ fun MenuDayCard(
     preparations: Map<Long, com.arpc.shop.core.database.Preparation>,
     onMealClick: (MenuMealWithRecipe) -> Unit,
     onClearRecipe: (Long) -> Unit,
-    onConfirmPreparation: (Long, Boolean) -> Unit,
     onRecipeClick: (Long) -> Unit
 ) {
     val dateStr = dateFormatter.format(Date(dayWithMeals.day.date))
@@ -216,14 +252,6 @@ fun MenuDayCard(
                             modifier = Modifier.weight(1f),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            // Preparation Checkbox / Indicator
-                            Checkbox(
-                                checked = isConfirmed,
-                                onCheckedChange = { checked ->
-                                    onConfirmPreparation(mealId, checked)
-                                }
-                            )
-
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = mealWithRecipe.meal.mealType.replaceFirstChar { it.titlecase() },
@@ -246,6 +274,11 @@ fun MenuDayCard(
                                         modifier = Modifier.clickable { onMealClick(mealWithRecipe) }
                                     )
                                 }
+                                Text(
+                                    text = if (isConfirmed) "Preparación confirmada en Inicio" else "Pendiente de confirmar en Inicio",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
 

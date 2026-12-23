@@ -3,6 +3,7 @@ package com.arpc.shop.features.recetario
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arpc.shop.core.database.RecipeWithVariants
+import com.arpc.shop.core.database.categorySet
 import com.arpc.shop.core.repository.RecipeRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,7 @@ class RecipeListViewModel(
             list
         } else {
             list.filter { recipeWithVariants ->
-                recipeWithVariants.recipe.category.equals(category, ignoreCase = true)
+                category.lowercase() in recipeWithVariants.recipe.categorySet()
             }
         }
     }.stateIn(

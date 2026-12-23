@@ -1,0 +1,5 @@
+2cf7586dd78f035d89674dca94d58581ec5c263ad0c8a1b8b8a75afee240ab6a  app-debug-androidTest.apk
+39ed32855e96211cffef1c31d8d3f7fa2d4415c17c42d6c9ab5a8ec027037036  app-debug.apk
+fe09d6322e79c0d9a5cb795786a3a3c38f3ee821f3929df02f0f0fea76dea7d5  app-release-unsigned.apk
+491c1361a77c417154545ea26788ee56ab29fd3931cb164aab68ca4fc2009832  app-release.aab
+Se documentó la distribución privada y Play. bundletool validate y zipalign -c -P 16 4 devolvieron código 0. apksigner no encontró firma válida y jarsigner confirmó un AAB sin firma.

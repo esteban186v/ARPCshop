@@ -45,6 +45,7 @@ class MenuDetailViewModelTest {
     }
 
     private class FakePreparationDao : PreparationDao {
+        override fun observeMenu(menuId: Long) = kotlinx.coroutines.flow.flowOf(emptyList<Preparation>())
         var preparation: Preparation? = null
         override suspend fun insert(preparation: Preparation): Long = 1L
         override suspend fun update(preparation: Preparation) {}

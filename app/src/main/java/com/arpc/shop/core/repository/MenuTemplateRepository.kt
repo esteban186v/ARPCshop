@@ -1,5 +1,7 @@
 package com.arpc.shop.core.repository
 
+import androidx.room.withTransaction
+import com.arpc.shop.core.database.AppDatabase
 import com.arpc.shop.core.database.Menu
 import com.arpc.shop.core.database.MenuDao
 import com.arpc.shop.core.database.MenuDay
@@ -17,19 +19,24 @@ interface MenuTemplateRepository {
         templateId: Long,
         newStartDate: Long,
         newEndDate: Long,
-        selectedDaysOfWeek: List<Int>
+        selectedDaysOfWeek: List<Int>,
+        newName: String? = null
     ): Long
 }
 
 class MenuTemplateRepositoryImpl(
     private val menuDao: MenuDao,
     private val menuDayDao: MenuDayDao,
-    private val menuMealDao: MenuMealDao
+    private val menuMealDao: MenuMealDao,
+    private val database: AppDatabase? = null
 ) : MenuTemplateRepository {
 
-    override suspend fun guardarComoPlantilla(menuId: Long, templateName: String): Long {
+    private suspend fun atomic(block: suspend () -> Long): Long =
+        database?.withTransaction(block) ?: block()
+
+    override suspend fun guardarComoPlantilla(menuId: Long, templateName: String): Long = atomic {
         val originalMenuWithDays = menuDao.getMenuWithDays(menuId).firstOrNull()
-            ?: return 0L
+            ?: return@atomic 0L
 
         val templateMenu = Menu(
             name = templateName,
@@ -42,7 +49,7 @@ class MenuTemplateRepositoryImpl(
         for (dayWithMeals in originalMenuWithDays.days) {
             val templateDay = MenuDay(
                 menuId = templateId,
-                date = 0L,
+                date = dayWithMeals.day.date,
                 dayOfWeek = dayWithMeals.day.dayOfWeek
             )
             val newDayId = menuDayDao.insert(templateDay)
@@ -59,7 +66,7 @@ class MenuTemplateRepositoryImpl(
             }
         }
 
-        return templateId
+        templateId
     }
 
     override fun listarPlantillas(): Flow<List<Menu>> {
@@ -70,20 +77,24 @@ class MenuTemplateRepositoryImpl(
         templateId: Long,
         newStartDate: Long,
         newEndDate: Long,
-        selectedDaysOfWeek: List<Int>
-    ): Long {
+        selectedDaysOfWeek: List<Int>,
+        newName: String?
+    ): Long = atomic {
         val templateMenuWithDays = menuDao.getMenuWithDays(templateId).firstOrNull()
-            ?: return 0L
+            ?: return@atomic 0L
 
         val newMenu = Menu(
-            name = templateMenuWithDays.menu.name,
+            name = newName ?: templateMenuWithDays.menu.name,
             startDate = newStartDate,
             endDate = newEndDate,
             isTemplate = false
         )
         val newMenuId = menuDao.insert(newMenu)
 
-        val templateDayMap = templateMenuWithDays.days.associateBy { it.day.dayOfWeek }
+        val templateDayMap = templateMenuWithDays.days
+            .sortedWith(compareBy({ it.day.date }, { it.day.id }))
+            .groupBy { it.day.dayOfWeek }
+        val occurrences = IntArray(8)
 
         val calendar = Calendar.getInstance().apply {
             timeInMillis = newStartDate
@@ -114,7 +125,9 @@ class MenuTemplateRepositoryImpl(
                 )
                 val dayId = menuDayDao.insert(menuDay)
 
-                val templateDayWithMeals = templateDayMap[dayOfWeek]
+                val templateDayWithMeals = templateDayMap[dayOfWeek]?.let { sequence ->
+                    sequence[occurrences[dayOfWeek]++ % sequence.size]
+                }
                 if (templateDayWithMeals != null && templateDayWithMeals.meals.isNotEmpty()) {
                     val meals = templateDayWithMeals.meals.map { mealWithRecipe ->
                         MenuMeal(
@@ -139,6 +152,6 @@ class MenuTemplateRepositoryImpl(
             calendar.add(Calendar.DAY_OF_MONTH, 1)
         }
 
-        return newMenuId
+        newMenuId
     }
 }

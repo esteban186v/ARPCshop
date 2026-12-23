@@ -28,3 +28,11 @@ data class Recipe(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
+
+fun Recipe.categorySet(): Set<String> = category.split(',')
+    .map { it.trim().lowercase() }
+    .filter { it.isNotEmpty() }
+    .toSet()
+
+fun Recipe.displayCategories(): String = categorySet()
+    .joinToString(", ") { it.replaceFirstChar(Char::uppercase) }

@@ -1,0 +1,47 @@
+Stopping: com.arpc.shop
+
+Starting: Intent { cmp=com.arpc.shop/.MainActivity }
+
+Status: ok
+
+LaunchState: COLD
+
+Activity: com.arpc.shop/.MainActivity
+
+TotalTime: 11431
+
+WaitTime: 11466
+
+Complete
+
+Stopping: com.arpc.shop
+
+Starting: Intent { cmp=com.arpc.shop/.MainActivity }
+
+Status: ok
+
+LaunchState: COLD
+
+Activity: com.arpc.shop/.MainActivity
+
+TotalTime: 10813
+
+WaitTime: 10962
+
+Complete
+
+Stopping: com.arpc.shop
+
+Starting: Intent { cmp=com.arpc.shop/.MainActivity }
+
+Status: ok
+
+LaunchState: COLD
+
+Activity: com.arpc.shop/.MainActivity
+
+TotalTime: 7138
+
+WaitTime: 7221
+
+Complete

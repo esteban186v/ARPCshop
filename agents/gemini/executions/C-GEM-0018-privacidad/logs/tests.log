@@ -1,0 +1,15 @@
+com.arpc.shop.core.database.TestEntityTest tests=2 errors=0 failures=0 skipped=0
+com.arpc.shop.core.datastore.UserPreferencesTest tests=1 errors=0 failures=0 skipped=0
+com.arpc.shop.core.di.KoinModulesTest tests=4 errors=0 failures=0 skipped=0
+com.arpc.shop.core.repository.IngredientCategoryRepositoryTest tests=2 errors=0 failures=0 skipped=0
+com.arpc.shop.core.repository.MenuRepositoryTest tests=3 errors=0 failures=0 skipped=0
+com.arpc.shop.core.repository.MenuTemplateRepositoryTest tests=3 errors=0 failures=0 skipped=0
+com.arpc.shop.core.repository.RecipeRepositoryTest tests=3 errors=0 failures=0 skipped=0
+com.arpc.shop.features.home.HomeViewModelTest tests=6 errors=0 failures=0 skipped=0
+com.arpc.shop.features.planificador.detail.MenuDetailViewModelTest tests=5 errors=0 failures=0 skipped=0
+com.arpc.shop.features.planificador.MenuFormViewModelTest tests=6 errors=0 failures=0 skipped=0
+com.arpc.shop.features.planificador.template.TemplateListViewModelTest tests=5 errors=0 failures=0 skipped=0
+com.arpc.shop.features.recetario.form.RecipeFormViewModelTest tests=4 errors=0 failures=0 skipped=0
+com.arpc.shop.features.recetario.importing.RecipeParserServiceTest tests=5 errors=0 failures=0 skipped=0
+com.arpc.shop.features.recetario.RecipeDetailViewModelTest tests=2 errors=0 failures=0 skipped=0
+com.arpc.shop.features.recetario.RecipeListViewModelTest tests=3 errors=0 failures=0 skipped=0

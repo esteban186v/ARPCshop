@@ -16,10 +16,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Menu::class,
         MenuDay::class,
         MenuMeal::class,
-        Preparation::class
+        Preparation::class,
+        ShoppingItemEntity::class,
+        StockItemEntity::class,
+        StockAdjustmentEntity::class,
+        StoreEntity::class,
+        PriceObservationEntity::class
     ],
-    version = 4,
-    exportSchema = false
+    version = 5,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun testDao(): TestDao
@@ -32,6 +37,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun menuDayDao(): MenuDayDao
     abstract fun menuMealDao(): MenuMealDao
     abstract fun preparationDao(): PreparationDao
+    abstract fun shoppingDao(): ShoppingDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -144,6 +150,63 @@ abstract class AppDatabase : RoomDatabase() {
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_preparations_menuMealId` ON `preparations` (`menuMealId`)")
         }
 
+        fun createShoppingTables(db: SupportSQLiteDatabase) {
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `shopping_items` (
+                    `id` TEXT PRIMARY KEY NOT NULL,
+                    `ingredientName` TEXT NOT NULL,
+                    `quantity` TEXT NOT NULL,
+                    `unit` TEXT NOT NULL,
+                    `isPurchased` INTEGER NOT NULL,
+                    `periodName` TEXT NOT NULL
+                )
+            """.trimIndent())
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `stock_items` (
+                    `id` TEXT PRIMARY KEY NOT NULL,
+                    `ingredientName` TEXT NOT NULL,
+                    `currentStock` REAL NOT NULL,
+                    `unit` TEXT NOT NULL,
+                    `minThreshold` REAL NOT NULL
+                )
+            """.trimIndent())
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `stock_adjustments` (
+                    `id` TEXT PRIMARY KEY NOT NULL,
+                    `stockItemId` TEXT NOT NULL,
+                    `amount` REAL NOT NULL,
+                    `origin` TEXT NOT NULL,
+                    `dateTimestamp` INTEGER NOT NULL,
+                    FOREIGN KEY(`stockItemId`) REFERENCES `stock_items`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+            """.trimIndent())
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_adjustments_stockItemId` ON `stock_adjustments` (`stockItemId`)")
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `stores` (
+                    `id` TEXT PRIMARY KEY NOT NULL,
+                    `name` TEXT NOT NULL,
+                    `region` TEXT NOT NULL,
+                    `url` TEXT NOT NULL
+                )
+            """.trimIndent())
+
+            db.execSQL("""
+                CREATE TABLE IF NOT EXISTS `price_observations` (
+                    `id` TEXT PRIMARY KEY NOT NULL,
+                    `ingredientName` TEXT NOT NULL,
+                    `storeName` TEXT NOT NULL,
+                    `productUrl` TEXT NOT NULL,
+                    `price` REAL NOT NULL,
+                    `currency` TEXT NOT NULL,
+                    `observedAt` INTEGER NOT NULL,
+                    `isManual` INTEGER NOT NULL
+                )
+            """.trimIndent())
+        }
+
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 createPlannerTables(db)
@@ -159,6 +222,12 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_2_4 = object : Migration(2, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 createPlannerTables(db)
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createShoppingTables(db)
             }
         }
 

@@ -1,6 +1,7 @@
 package com.arpc.shop.features.planificador.detail
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,9 +12,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -29,16 +33,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.arpc.shop.core.database.Recipe
+import com.arpc.shop.core.database.categorySet
+import com.arpc.shop.core.database.displayCategories
 
 internal fun filterRecipesForMeal(
     recipes: List<Recipe>,
     mealType: String,
     searchQuery: String = ""
 ): List<Recipe> = recipes.filter { recipe ->
-    recipe.category.equals(mealType, ignoreCase = true) &&
+    mealType.lowercase() in recipe.categorySet() &&
         (searchQuery.isBlank() || recipe.name.contains(searchQuery, ignoreCase = true))
 }
 
+internal fun filterRecipesForCategories(
+    recipes: List<Recipe>,
+    selectedCategories: Set<String>,
+    searchQuery: String = ""
+): List<Recipe> = recipes.filter { recipe ->
+    (selectedCategories.isEmpty() || selectedCategories.any { it.lowercase() in recipe.categorySet() }) &&
+        (searchQuery.isBlank() || recipe.name.contains(searchQuery, ignoreCase = true))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipePickerDialog(
     mealType: String,
@@ -48,9 +64,11 @@ fun RecipePickerDialog(
     onNavigateToRecipesList: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    val categoriesList = remember { listOf("desayuno", "almuerzo", "merienda", "cena", "postre", "bebida") }
+    var selectedCategories by remember { mutableStateOf(setOf(mealType.lowercase())) }
 
-    val filteredRecipes = remember(recipes, mealType, searchQuery) {
-        filterRecipesForMeal(recipes, mealType, searchQuery)
+    val filteredRecipes = remember(recipes, selectedCategories, searchQuery) {
+        filterRecipesForCategories(recipes, selectedCategories, searchQuery)
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -60,7 +78,7 @@ fun RecipePickerDialog(
             tonalElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 500.dp)
+                .heightIn(max = 520.dp)
                 .padding(16.dp)
         ) {
             Column(
@@ -73,7 +91,32 @@ fun RecipePickerDialog(
                     style = MaterialTheme.typography.titleLarge
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Multiple Categories Selection Chips
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    categoriesList.forEach { category ->
+                        val isSelected = selectedCategories.contains(category)
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                selectedCategories = if (isSelected) {
+                                    selectedCategories - category
+                                } else {
+                                    selectedCategories + category
+                                }
+                            },
+                            label = { Text(category.replaceFirstChar { it.uppercase() }) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = searchQuery,
@@ -94,7 +137,7 @@ fun RecipePickerDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "No tienes recetas de tipo $mealType. Crea una en el recetario.",
+                            text = "No hay recetas disponibles para los filtros seleccionados.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -135,7 +178,7 @@ fun RecipePickerDialog(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "Dificultad: ${recipe.difficulty} · Tiempo: ${recipe.prepTimeMinutes} min",
+                                        text = "Categorías: ${recipe.displayCategories()} · Dificultad: ${recipe.difficulty} · Tiempo: ${recipe.prepTimeMinutes} min",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

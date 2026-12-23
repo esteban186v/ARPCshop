@@ -36,6 +36,10 @@ interface MenuDao {
     fun getActiveMenusForDate(date: Long): Flow<List<Menu>>
 
     @Transaction
+    @Query("SELECT * FROM menus WHERE isTemplate = 0 AND startDate <= :endDate AND endDate >= :startDate")
+    suspend fun getMenusWithDaysInRange(startDate: Long, endDate: Long): List<MenuWithDays>
+
+    @Transaction
     @Query("SELECT * FROM menus WHERE id = :menuId")
     fun getMenuWithDays(menuId: Long): Flow<MenuWithDays?>
 }

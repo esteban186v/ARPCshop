@@ -11,10 +11,13 @@ import com.arpc.shop.core.repository.RecipeRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.withContext
 
 sealed class RecipeFormMode {
     data object Create : RecipeFormMode()
@@ -32,25 +35,34 @@ data class SelectedIngredientItem(
 data class RecipeFormUIState(
     val mode: RecipeFormMode = RecipeFormMode.Create,
     val name: String = "",
-    val category: String = "almuerzo",
+    val categories: Set<String> = setOf("almuerzo"),
     val difficulty: String = "facil",
     val prepTimeMinutes: String = "30",
     val originalRecipeId: Long? = null,
     val ingredients: List<SelectedIngredientItem> = emptyList(),
     val steps: List<String> = emptyList(),
     val validationErrors: List<String> = emptyList(),
-    val isSaved: Boolean = false
+    val isSaved: Boolean = false,
+    val isSaving: Boolean = false
 )
 
 class RecipeFormViewModel(
     private val recipeRepository: RecipeRepository,
     private val ingredientRepository: IngredientRepository,
     private val categoryRepository: IngredientCategoryRepository,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RecipeFormUIState())
     val uiState: StateFlow<RecipeFormUIState> = _uiState.asStateFlow()
+
+    val allRecipes: StateFlow<List<Recipe>> = recipeRepository.getAllRecipes()
+        .stateIn(
+            scope = viewModelScope + dispatcher,
+            started = SharingStarted.Eagerly,
+            initialValue = emptyList()
+        )
 
     val availableIngredients: StateFlow<List<Ingredient>> = ingredientRepository.getAllIngredients()
         .let { flow ->
@@ -70,7 +82,11 @@ class RecipeFormViewModel(
             stateFlow.asStateFlow()
         }
 
+    private var initializedMode: RecipeFormMode? = null
+
     fun initForm(mode: RecipeFormMode) {
+        if (initializedMode == mode) return
+        initializedMode = mode
         _uiState.value = RecipeFormUIState(mode = mode)
 
         viewModelScope.launch(dispatcher) {
@@ -83,7 +99,7 @@ class RecipeFormViewModel(
                     if (full != null) {
                         _uiState.value = _uiState.value.copy(
                             name = full.recipe.name,
-                            category = full.recipe.category,
+                            categories = full.recipe.category.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet(),
                             difficulty = full.recipe.difficulty,
                             prepTimeMinutes = full.recipe.prepTimeMinutes.toString(),
                             originalRecipeId = full.recipe.originalRecipeId,
@@ -103,7 +119,8 @@ class RecipeFormViewModel(
                     val full = recipeRepository.getRecipeFull(mode.originalRecipeId)
                     _uiState.value = _uiState.value.copy(
                         name = if (full != null) "${full.recipe.name} (variante)" else _uiState.value.name,
-                        category = full?.recipe?.category ?: _uiState.value.category,
+                        categories = full?.recipe?.category?.split(',')?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }?.toSet()
+                            ?: _uiState.value.categories,
                         difficulty = full?.recipe?.difficulty ?: _uiState.value.difficulty,
                         prepTimeMinutes = full?.recipe?.prepTimeMinutes?.toString() ?: _uiState.value.prepTimeMinutes,
                         originalRecipeId = mode.originalRecipeId,
@@ -122,12 +139,19 @@ class RecipeFormViewModel(
         }
     }
 
+    fun selectBaseRecipeForVariant(originalRecipeId: Long) {
+        initializedMode = null
+        initForm(RecipeFormMode.Variant(originalRecipeId))
+    }
+
     fun updateName(name: String) {
         _uiState.value = _uiState.value.copy(name = name, validationErrors = emptyList())
     }
 
-    fun updateCategory(category: String) {
-        _uiState.value = _uiState.value.copy(category = category, validationErrors = emptyList())
+    fun toggleCategory(category: String) {
+        val selected = _uiState.value.categories.toMutableSet()
+        if (!selected.add(category.lowercase())) selected.remove(category.lowercase())
+        _uiState.value = _uiState.value.copy(categories = selected, validationErrors = emptyList())
     }
 
     fun updateDifficulty(difficulty: String) {
@@ -190,7 +214,7 @@ class RecipeFormViewModel(
         if (state.name.isBlank()) {
             errors.add("El nombre de la receta es obligatorio.")
         }
-        if (state.category.isBlank()) {
+        if (state.categories.isEmpty()) {
             errors.add("La categoría es obligatoria.")
         }
         if (state.difficulty.isBlank()) {
@@ -211,6 +235,7 @@ class RecipeFormViewModel(
     }
 
     fun saveRecipe(onSaved: () -> Unit) {
+        if (_uiState.value.isSaving) return
         val errors = validateForm()
         if (errors.isNotEmpty()) {
             _uiState.value = _uiState.value.copy(validationErrors = errors)
@@ -219,35 +244,47 @@ class RecipeFormViewModel(
 
         val state = _uiState.value
         val prepTime = state.prepTimeMinutes.toInt()
+        _uiState.value = state.copy(isSaving = true, validationErrors = emptyList())
 
         viewModelScope.launch(dispatcher) {
-            val recipeIdToUse = when (val m = state.mode) {
-                is RecipeFormMode.Edit -> m.recipeId
-                else -> 0L
+            try {
+                val recipeIdToUse = when (val m = state.mode) {
+                    is RecipeFormMode.Edit -> m.recipeId
+                    else -> 0L
+                }
+
+                val recipe = Recipe(
+                    id = recipeIdToUse,
+                    name = state.name.trim(),
+                    category = state.categories.sorted().joinToString(",") { it.lowercase().trim() },
+                    difficulty = state.difficulty.lowercase().trim(),
+                    prepTimeMinutes = prepTime,
+                    originalRecipeId = state.originalRecipeId
+                )
+
+                val ingredientsList = state.ingredients.map {
+                    Pair(it.ingredientId, Pair(it.quantity, it.unit))
+                }
+                val stepsList = state.steps.filter { it.isNotBlank() }
+
+                if (state.mode is RecipeFormMode.Edit) {
+                    recipeRepository.updateRecipe(recipe, ingredientsList, stepsList)
+                } else {
+                    recipeRepository.createRecipe(recipe, ingredientsList, stepsList)
+                }
+
+                withContext(mainDispatcher) {
+                    _uiState.value = _uiState.value.copy(isSaved = true, isSaving = false)
+                    onSaved()
+                }
+            } catch (error: Exception) {
+                withContext(mainDispatcher) {
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        validationErrors = listOf("No se pudo guardar la receta. Inténtalo nuevamente.")
+                    )
+                }
             }
-
-            val recipe = Recipe(
-                id = recipeIdToUse,
-                name = state.name.trim(),
-                category = state.category.lowercase().trim(),
-                difficulty = state.difficulty.lowercase().trim(),
-                prepTimeMinutes = prepTime,
-                originalRecipeId = state.originalRecipeId
-            )
-
-            val ingredientsList = state.ingredients.map {
-                Pair(it.ingredientId, Pair(it.quantity, it.unit))
-            }
-            val stepsList = state.steps.filter { it.isNotBlank() }
-
-            if (state.mode is RecipeFormMode.Edit) {
-                recipeRepository.updateRecipe(recipe, ingredientsList, stepsList)
-            } else {
-                recipeRepository.createRecipe(recipe, ingredientsList, stepsList)
-            }
-
-            _uiState.value = _uiState.value.copy(isSaved = true)
-            onSaved()
         }
     }
 

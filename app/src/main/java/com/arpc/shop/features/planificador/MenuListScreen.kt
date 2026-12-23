@@ -1,5 +1,8 @@
 package com.arpc.shop.features.planificador
 
+import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,10 +55,25 @@ fun MenuListScreen(
     val menus by viewModel.menus.collectAsState()
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale("es", "ES")) }
 
+    var deleting by remember { mutableStateOf<com.arpc.shop.core.database.Menu?>(null) }
+    deleting?.let { menu ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("¿Eliminar «${menu.name}»?") },
+            text = { Text("Se eliminarán también los días y las preparaciones de este menú.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.deleteMenu(menu.id); deleting = null }) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancelar") } }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Planificador de Menús") },
+                title = { Text("Menús") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -130,11 +148,11 @@ fun MenuListScreen(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { viewModel.deleteMenu(menu.id) }
+                                    onClick = { deleting = menu }
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
-                                        contentDescription = "Eliminar menú",
+                                        contentDescription = "Eliminar menú ${menu.name}",
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }

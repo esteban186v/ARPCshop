@@ -1,5 +1,6 @@
 package com.arpc.shop.features.recetario
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
@@ -38,7 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.arpc.shop.core.database.displayCategories
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +53,7 @@ fun RecipeDetailScreen(
     onCreateVariantClick: (Long) -> Unit,
     onDeleted: () -> Unit
 ) {
+    val context = LocalContext.current
     val recipeFull by viewModel.recipeFull.collectAsState()
     val parentRecipe by viewModel.parentRecipe.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -72,8 +75,8 @@ fun RecipeDetailScreen(
                 },
                 actions = {
                     if (recipe != null) {
-                        IconButton(onClick = { onCreateVariantClick(recipe.id) }) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = "Crear variante")
+                        TextButton(onClick = { onCreateVariantClick(recipe.id) }) {
+                            Text("Crear variante")
                         }
                         IconButton(onClick = { onEditClick(recipe.id) }) {
                             Icon(imageVector = Icons.Default.Edit, contentDescription = "Editar")
@@ -125,7 +128,7 @@ fun RecipeDetailScreen(
                 ) {
                     SuggestionChip(
                         onClick = {},
-                        label = { Text("Categoría: ${full.recipe.category}") }
+                        label = { Text("Categorías: ${full.recipe.displayCategories()}") }
                     )
                     SuggestionChip(
                         onClick = {},
@@ -225,7 +228,10 @@ fun RecipeDetailScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.deleteRecipe(onDeleted)
+                        viewModel.deleteRecipe {
+                            Toast.makeText(context, "Receta eliminada", Toast.LENGTH_SHORT).show()
+                            onDeleted()
+                        }
                         showDeleteDialog = false
                     }
                 ) {

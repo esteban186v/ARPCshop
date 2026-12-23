@@ -53,6 +53,8 @@ class MenuRepositoryTest {
 
         override fun getActiveMenusForDate(date: Long): Flow<List<Menu>> = MutableStateFlow(emptyList())
 
+        override suspend fun getMenusWithDaysInRange(startDate: Long, endDate: Long): List<MenuWithDays> = emptyList()
+
         override fun getMenuWithDays(menuId: Long): Flow<MenuWithDays?> = menuWithDaysFlow
     }
 
@@ -108,6 +110,7 @@ class MenuRepositoryTest {
     }
 
     private class FakePreparationDao : PreparationDao {
+        override fun observeMenu(menuId: Long) = kotlinx.coroutines.flow.flowOf(emptyList<Preparation>())
         val preparations = mutableListOf<Preparation>()
 
         override suspend fun insert(preparation: Preparation): Long {

@@ -1,5 +1,6 @@
 package com.arpc.shop.features.planificador
 
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arpc.shop.core.repository.MenuRepository
@@ -11,21 +12,51 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+internal fun calendarDay(base: Long, offset: Long = 0): Long {
+    val zone = java.time.ZoneId.systemDefault()
+    return java.time.Instant.ofEpochMilli(base).atZone(zone).toLocalDate()
+        .plusDays(offset).atStartOfDay(zone).toInstant().toEpochMilli()
+}
+
 data class MenuFormState(
+    val templateId: Long? = null,
+    val source: String? = null,
+    val legacyOrder: Boolean = false,
+    val incomplete: Boolean = false,
+    val saving: Boolean = false,
     val name: String = "",
-    val startDate: Long = System.currentTimeMillis(),
-    val endDate: Long = System.currentTimeMillis() + 6L * 24 * 60 * 60 * 1000, // 7 days later
+    val startDate: Long = calendarDay(System.currentTimeMillis()),
+    val endDate: Long = calendarDay(startDate, 6),
     val selectedDays: Set<Int> = setOf(1, 2, 3, 4, 5, 6, 7), // 1=Lunes...7=Domingo
     val errors: List<String> = emptyList()
 )
 
 class MenuFormViewModel(
     private val menuRepository: MenuRepository,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val templates: com.arpc.shop.core.repository.MenuTemplateRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MenuFormState())
     val uiState: StateFlow<MenuFormState> = _uiState.asStateFlow()
+
+    suspend fun openForm(id: Long?) {
+        _uiState.value = MenuFormState(templateId = id)
+        if (id == null) return
+        val data = menuRepository.obtenerMenuConDias(id).first()
+        if (data == null || !data.menu.isTemplate) {
+            _uiState.update { it.copy(errors = listOf("La plantilla ya no está disponible.")) }
+            return
+        }
+        val meals = data.days.flatMap { it.meals }
+        _uiState.update { it.copy(
+            source = data.menu.name,
+            legacyOrder = data.days.any { it.day.date == 0L } &&
+                data.days.distinctBy { it.day.dayOfWeek }.size < data.days.size,
+            selectedDays = data.days.map { day -> day.day.dayOfWeek }.toSet().ifEmpty { it.selectedDays },
+            incomplete = meals.isEmpty() || meals.any { meal -> meal.recipe == null }
+        ) }
+    }
 
     fun updateName(name: String) {
         _uiState.update { it.copy(name = name, errors = emptyList()) }
@@ -69,9 +100,17 @@ class MenuFormViewModel(
             return
         }
 
+        if (state.saving || (state.templateId != null && state.source == null)) return
+        _uiState.update { it.copy(saving = true) }
         viewModelScope.launch(dispatcher) {
             try {
-                menuRepository.crearMenu(
+                if (state.templateId != null) {
+                    val id = requireNotNull(templates).crearMenuDesdePlantilla(
+                        state.templateId, state.startDate, state.endDate,
+                        state.selectedDays.sorted(), state.name.trim()
+                    )
+                    check(id > 0) { "La plantilla ya no está disponible." }
+                } else menuRepository.crearMenu(
                     name = state.name.trim(),
                     startDate = state.startDate,
                     endDate = state.endDate,
@@ -79,7 +118,7 @@ class MenuFormViewModel(
                 )
                 onSaved()
             } catch (e: Exception) {
-                _uiState.update { it.copy(errors = listOf(e.message ?: "Error al guardar el menú")) }
+                _uiState.update { it.copy(saving = false, errors = listOf(e.message ?: "Error al guardar el menú")) }
             }
         }
     }

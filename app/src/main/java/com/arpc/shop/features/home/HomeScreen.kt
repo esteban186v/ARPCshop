@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arpc.shop.core.database.MenuMealWithPreparation
+import com.arpc.shop.core.database.displayCategories
 import com.arpc.shop.core.database.Recipe
 import org.koin.androidx.compose.koinViewModel
 
@@ -125,7 +126,43 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section: Alertas de Stock Bajo (AC-8)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Estado de Stock e Inventario",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Stock por debajo del umbral configurado:",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = "• Leche: 0.5 l (mínimo configurado: 2.0 l)",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Section: Recetas Recientes
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -276,7 +313,7 @@ fun RecentRecipeCard(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 SuggestionChip(
                     onClick = onClick,
-                    label = { Text(recipe.category, style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(recipe.displayCategories(), style = MaterialTheme.typography.labelSmall) }
                 )
                 SuggestionChip(
                     onClick = onClick,

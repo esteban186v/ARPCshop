@@ -1,0 +1,95 @@
+package com.arpc.shop.core.repository
+
+import com.arpc.shop.core.database.PriceObservationEntity
+import com.arpc.shop.core.database.ShoppingDao
+import com.arpc.shop.core.database.ShoppingItemEntity
+import com.arpc.shop.core.database.StockAdjustmentEntity
+import com.arpc.shop.core.database.StockItemEntity
+import com.arpc.shop.core.database.StoreEntity
+import kotlinx.coroutines.flow.Flow
+
+interface ShoppingRepository {
+    fun getShoppingItems(): Flow<List<ShoppingItemEntity>>
+    suspend fun saveShoppingItems(items: List<ShoppingItemEntity>)
+    suspend fun updatePurchasedStatus(id: String, isPurchased: Boolean)
+    suspend fun clearShoppingList()
+    suspend fun replaceGeneratedShoppingItems(items: List<ShoppingItemEntity>)
+
+    fun getStockItems(): Flow<List<StockItemEntity>>
+    suspend fun saveStockItem(item: StockItemEntity)
+    suspend fun updateStockQuantity(id: String, newStock: Double)
+
+    suspend fun getAdjustments(stockItemId: String): List<StockAdjustmentEntity>
+    suspend fun addAdjustment(adjustment: StockAdjustmentEntity)
+    suspend fun revertAdjustment(adjustmentId: String, stockItemId: String, currentStock: Double, amountToRevert: Double)
+
+    fun getStores(): Flow<List<StoreEntity>>
+    suspend fun addStore(store: StoreEntity)
+
+    fun getPriceObservations(): Flow<List<PriceObservationEntity>>
+    suspend fun addPriceObservation(price: PriceObservationEntity)
+}
+
+class ShoppingRepositoryImpl(
+    private val shoppingDao: ShoppingDao
+) : ShoppingRepository {
+
+    override fun getShoppingItems(): Flow<List<ShoppingItemEntity>> = shoppingDao.getAllShoppingItems()
+
+    override suspend fun saveShoppingItems(items: List<ShoppingItemEntity>) {
+        shoppingDao.insertAllShoppingItems(items)
+    }
+
+    override suspend fun updatePurchasedStatus(id: String, isPurchased: Boolean) {
+        shoppingDao.updatePurchased(id, isPurchased)
+    }
+
+    override suspend fun clearShoppingList() {
+        shoppingDao.clearShoppingItems()
+    }
+
+    override suspend fun replaceGeneratedShoppingItems(items: List<ShoppingItemEntity>) {
+        shoppingDao.replaceGeneratedShoppingItems(items)
+    }
+
+    override fun getStockItems(): Flow<List<StockItemEntity>> = shoppingDao.getAllStockItems()
+
+    override suspend fun saveStockItem(item: StockItemEntity) {
+        shoppingDao.insertStockItem(item)
+    }
+
+    override suspend fun updateStockQuantity(id: String, newStock: Double) {
+        shoppingDao.updateStockQuantity(id, newStock)
+    }
+
+    override suspend fun getAdjustments(stockItemId: String): List<StockAdjustmentEntity> {
+        return shoppingDao.getAdjustmentsForStock(stockItemId)
+    }
+
+    override suspend fun addAdjustment(adjustment: StockAdjustmentEntity) {
+        shoppingDao.insertAdjustment(adjustment)
+    }
+
+    override suspend fun revertAdjustment(
+        adjustmentId: String,
+        stockItemId: String,
+        currentStock: Double,
+        amountToRevert: Double
+    ) {
+        shoppingDao.deleteAdjustment(adjustmentId)
+        val newStock = (currentStock - amountToRevert).coerceAtLeast(0.0)
+        shoppingDao.updateStockQuantity(stockItemId, newStock)
+    }
+
+    override fun getStores(): Flow<List<StoreEntity>> = shoppingDao.getAllStores()
+
+    override suspend fun addStore(store: StoreEntity) {
+        shoppingDao.insertStore(store)
+    }
+
+    override fun getPriceObservations(): Flow<List<PriceObservationEntity>> = shoppingDao.getAllPriceObservations()
+
+    override suspend fun addPriceObservation(price: PriceObservationEntity) {
+        shoppingDao.insertPriceObservation(price)
+    }
+}

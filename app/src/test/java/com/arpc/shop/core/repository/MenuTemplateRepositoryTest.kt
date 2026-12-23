@@ -52,6 +52,9 @@ class MenuTemplateRepositoryTest {
 
         override fun getActiveMenusForDate(date: Long): Flow<List<Menu>> = MutableStateFlow(emptyList())
 
+        override suspend fun getMenusWithDaysInRange(startDate: Long, endDate: Long): List<MenuWithDays> =
+            menuWithDaysMap.values.filter { it.menu.startDate <= endDate && it.menu.endDate >= startDate }
+
         override fun getMenuWithDays(menuId: Long): Flow<MenuWithDays?> = MutableStateFlow(menuWithDaysMap[menuId])
     }
 
@@ -173,5 +176,27 @@ class MenuTemplateRepositoryTest {
         assertEquals(1L, newMenuId)
         assertEquals(2, menuDayDao.days.size)
         assertTrue(menuMealDao.meals.any { it.recipeId == 99L })
+    }
+
+    @Test
+    fun twoMondaysRepeatInCalendarOrder() = runBlocking {
+        val menus = FakeMenuDao()
+        val days = FakeMenuDayDao()
+        val meals = FakeMenuMealDao()
+        menus.menuWithDaysMap[1L] = MenuWithDays(
+            Menu(id = 1, name = "Base", isTemplate = true),
+            listOf(2L, 1L).map { id ->
+                MenuDayWithMeals(MenuDay(id, 1, id, 1), listOf(
+                    MenuMealWithRecipe(MenuMeal(id, id, "cena", id))
+                ))
+            }
+        )
+        val date = Calendar.getInstance().apply { set(2026, Calendar.NOVEMBER, 30) }
+        val start = date.timeInMillis
+        date.add(Calendar.DATE, 14)
+        MenuTemplateRepositoryImpl(menus, days, meals)
+            .crearMenuDesdePlantilla(1, start, date.timeInMillis, listOf(1), "Nuevo")
+        assertEquals(listOf(1L, 2L, 1L), meals.meals.map { it.recipeId })
+        assertEquals("Nuevo", menus.menus.single().name)
     }
 }

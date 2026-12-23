@@ -1,5 +1,6 @@
 package com.arpc.shop.features.recetario.form
 
+import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.arpc.shop.features.recetario.CATEGORIES
@@ -55,6 +57,7 @@ fun RecipeFormScreen(
     onBackClick: () -> Unit,
     onSaved: () -> Unit
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val availableIngredients by viewModel.availableIngredients.collectAsState()
     val availableCategories by viewModel.availableCategories.collectAsState()
@@ -72,6 +75,14 @@ fun RecipeFormScreen(
         is RecipeFormMode.Variant -> "Nueva Variante"
     }
 
+    fun handleSave() {
+        viewModel.saveRecipe {
+            val msg = if (uiState.mode is RecipeFormMode.Edit) "Receta modificada con éxito" else "Receta guardada con éxito"
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            onSaved()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -83,7 +94,7 @@ fun RecipeFormScreen(
                 },
                 actions = {
                     Button(
-                        onClick = { viewModel.saveRecipe(onSaved) },
+                        onClick = { handleSave() },
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
                         Text("Guardar")
@@ -150,8 +161,8 @@ fun RecipeFormScreen(
             ) {
                 CATEGORIES.forEach { category ->
                     FilterChip(
-                        selected = uiState.category.equals(category, ignoreCase = true),
-                        onClick = { viewModel.updateCategory(category) },
+                        selected = category in uiState.categories,
+                        onClick = { viewModel.toggleCategory(category) },
                         label = { Text(category.replaceFirstChar { it.uppercase() }) }
                     )
                 }
@@ -326,14 +337,6 @@ fun RecipeFormScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Button(
-                onClick = { viewModel.saveRecipe(onSaved) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Guardar Receta")
-            }
         }
     }
 

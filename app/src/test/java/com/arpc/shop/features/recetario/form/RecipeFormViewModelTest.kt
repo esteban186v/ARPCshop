@@ -59,7 +59,7 @@ class RecipeFormViewModelTest {
         val fakeIngRepo = FakeIngredientRepository()
         val fakeCatRepo = FakeCategoryRepository()
 
-        val viewModel = RecipeFormViewModel(fakeRepo, fakeIngRepo, fakeCatRepo, Dispatchers.Unconfined)
+        val viewModel = RecipeFormViewModel(fakeRepo, fakeIngRepo, fakeCatRepo, Dispatchers.Unconfined, Dispatchers.Unconfined)
         viewModel.updateName("")
 
         val errors = viewModel.validateForm()
@@ -83,7 +83,7 @@ class RecipeFormViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals("Pasta Frola (variante)", state.name)
-        assertEquals("postre", state.category)
+        assertEquals(setOf("postre"), state.categories)
         assertEquals(5L, state.originalRecipeId)
     }
 
@@ -109,12 +109,12 @@ class RecipeFormViewModelTest {
         val fakeIngRepo = FakeIngredientRepository()
         val fakeCatRepo = FakeCategoryRepository()
 
-        val viewModel = RecipeFormViewModel(fakeRepo, fakeIngRepo, fakeCatRepo, Dispatchers.Unconfined)
+        val viewModel = RecipeFormViewModel(fakeRepo, fakeIngRepo, fakeCatRepo, Dispatchers.Unconfined, Dispatchers.Unconfined)
         viewModel.initForm(RecipeFormMode.Variant(10L))
         delay(50)
 
         viewModel.updateName("Receta Variante")
-        viewModel.updateCategory("almuerzo")
+        viewModel.toggleCategory("cena")
         viewModel.updateDifficulty("facil")
         viewModel.updatePrepTime("30")
         viewModel.addIngredient(1L, "Tomate", "2", "unidades")
@@ -128,6 +128,7 @@ class RecipeFormViewModelTest {
 
         assertTrue(savedCalled)
         assertEquals("Receta Variante", fakeRepo.createdRecipe?.name)
+        assertEquals("almuerzo,cena", fakeRepo.createdRecipe?.category)
         assertEquals(10L, fakeRepo.createdRecipe?.originalRecipeId)
     }
 }

@@ -18,6 +18,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +38,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arpc.shop.core.database.Ingredient
 import com.arpc.shop.core.database.IngredientCategory
+
+val COMMON_UNITS = listOf(
+    "g", "kg", "ml", "l",
+    "taza", "tazas",
+    "cucharada", "cucharadas",
+    "cucharadita", "cucharaditas",
+    "unidad", "unidades",
+    "pizca", "diente", "dientes",
+    "al gusto", "fetas", "lata", "sobre", "paquete"
+)
 
 @Composable
 fun IngredientSelectorDialog(
@@ -150,6 +164,7 @@ fun IngredientSelectorDialog(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuantityAndUnitDialog(
     ingredient: Ingredient,
@@ -157,40 +172,113 @@ fun QuantityAndUnitDialog(
     onConfirm: (quantity: String, unit: String) -> Unit
 ) {
     var quantity by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("g") }
+    var unitInput by remember { mutableStateOf("g") }
+    var isExpanded by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    val filteredUnits = remember(unitInput) {
+        if (unitInput.isBlank()) {
+            COMMON_UNITS
+        } else {
+            COMMON_UNITS.filter { it.contains(unitInput.trim(), ignoreCase = true) }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(ingredient.name) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text("Indica la cantidad y unidad para la receta:")
+                Text(
+                    text = "Indica la cantidad y unidad para la receta:",
+                    style = MaterialTheme.typography.bodyMedium
+                )
                 Spacer(modifier = Modifier.height(12.dp))
+
+                if (error != null) {
+                    Text(
+                        text = error!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedTextField(
                         value = quantity,
-                        onValueChange = { quantity = it },
-                        label = { Text("Cantidad (ej: 200)") },
+                        onValueChange = {
+                            quantity = it
+                            error = null
+                        },
+                        label = { Text("Cantidad *") },
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
-                    OutlinedTextField(
-                        value = unit,
-                        onValueChange = { unit = it },
-                        label = { Text("Unidad (ej: g, ml)") },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
+
+                    ExposedDropdownMenuBox(
+                        expanded = isExpanded,
+                        onExpandedChange = { isExpanded = !isExpanded },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OutlinedTextField(
+                            value = unitInput,
+                            onValueChange = {
+                                unitInput = it
+                                isExpanded = true
+                                error = null
+                            },
+                            label = { Text("Unidad *") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
+                            modifier = Modifier.menuAnchor(),
+                            singleLine = true
+                        )
+
+                        if (filteredUnits.isNotEmpty()) {
+                            ExposedDropdownMenu(
+                                expanded = isExpanded,
+                                onDismissRequest = { isExpanded = false }
+                            ) {
+                                filteredUnits.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option) },
+                                        onClick = {
+                                            unitInput = option
+                                            isExpanded = false
+                                            error = null
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(quantity.trim(), unit.trim()) }
+                onClick = {
+                    val qTrim = quantity.trim()
+                    val uTrim = unitInput.trim().lowercase()
+                    if (qTrim.isBlank()) {
+                        error = "La cantidad no puede estar vacía"
+                        return@Button
+                    }
+                    if (uTrim.isBlank()) {
+                        error = "La unidad no puede estar vacía"
+                        return@Button
+                    }
+                    val validUnit = COMMON_UNITS.firstOrNull { it.equals(uTrim, ignoreCase = true) }
+                    if (validUnit == null) {
+                        error = "Unidad no válida. Elige una del catálogo."
+                        return@Button
+                    }
+                    onConfirm(qTrim, validUnit)
+                }
             ) {
                 Text("Agregar")
             }
