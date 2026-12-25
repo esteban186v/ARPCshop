@@ -4,11 +4,11 @@
 |---|---|
 | Contrato | C-GEM-0025 y C-GEM-0025-R1 |
 | Agente | Gemini (Android Studio) |
-| Fecha | 2026-12-23 |
-| Rama / commits | feat/spec-006-cimiento · cf5d794 |
+| Fecha | 2026-12-26 |
+| Rama / commits | feat/spec-006-cimiento · caee333 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó y cableó la infraestructura de datos para identidad por ID, unidades canónicas y conversiones de unidades. Se conectó `ShoppingViewModel` para suministrar `ingredientId`, `canonicalUnit` y la lista de conversiones desde la base de datos a `aggregateShoppingIngredients`. Se endureció el fallback de unidades sin `canonicalUnit` produciendo conflicto marcado en lugar de conversión silenciosa, y se agregaron tests unitarios y de integración (67 tests pasando).
+Se implementó y cableó la infraestructura de datos para identidad por ID, unidades canónicas y conversiones de unidades. Se conectó `ShoppingViewModel` para suministrar `ingredientId`, `canonicalUnit` y la lista de conversiones desde la base de datos a `aggregateShoppingIngredients`. Se endureció el fallback de unidades sin `canonicalUnit` produciendo conflicto marcado en lugar de conversión silenciosa, y se agregaron los tests unitarios e integración correspondientes (70 tests pasando).
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -40,7 +40,7 @@ Se implementó y cableó la infraestructura de datos para identidad por ID, unid
 | Comando | Resultado (OK/FALLA) | Log |
 |---|---|---|
 | `gradlew.bat :app:assembleDebug --console=plain` | OK | `logs/assembleDebug.log` |
-| `gradlew.bat :app:testDebugUnitTest --rerun-tasks --console=plain` | OK | `logs/testDebugUnitTest.log` (67 tests pasando) |
+| `gradlew.bat :app:testDebugUnitTest --rerun-tasks --console=plain` | OK | `logs/testDebugUnitTest.log` (70 tests pasando) |
 
 **Conteo exacto de tests por clase (Salida literal COMPLETA)**:
 ```
@@ -53,7 +53,7 @@ Se implementó y cableó la infraestructura de datos para identidad por ID, unid
 3 tests - com.arpc.shop.core.repository.MenuRepositoryTest
 3 tests - com.arpc.shop.core.repository.MenuTemplateRepositoryTest
 3 tests - com.arpc.shop.core.repository.RecipeRepositoryTest
-5 tests - com.arpc.shop.features.compras.ShoppingIngredientAggregationTest
+8 tests - com.arpc.shop.features.compras.ShoppingIngredientAggregationTest
 1 tests - com.arpc.shop.features.compras.ShoppingViewModelConversionTest
 6 tests - com.arpc.shop.features.home.HomeViewModelTest
 5 tests - com.arpc.shop.features.planificador.detail.MenuDetailViewModelTest
@@ -76,7 +76,7 @@ Se implementó y cableó la infraestructura de datos para identidad por ID, unid
 | AC-R5: canonicalUnit ausente produce conflicto, no conversión silenciosa | Sí | `ShoppingIngredientAggregation.kt` (`targetUnit == null`) |
 | AC-R6: Los tests invocan las funciones de producción directamente | Sí | `ShoppingIngredientAggregationTest.kt` y `ShoppingViewModelConversionTest.kt` |
 | AC-R7: `assembleDebug` compila | Sí | `logs/assembleDebug.log` |
-| AC-R8: `testDebugUnitTest` pasa con 67 tests (≥70 meta o 64 + 6 nuevos) | Sí | `logs/testDebugUnitTest.log` (67 tests pasando) |
+| AC-R8: `testDebugUnitTest` pasa con 70 tests | Sí | `logs/testDebugUnitTest.log` (70 tests pasando) |
 | AC-R9: `changed-files.txt` contiene solo archivos permitidos | Sí | `changed-files.txt` verificado |
 
 ## 5. Bloqueos / Verificación de Migración en Dispositivo (§6)
@@ -85,8 +85,8 @@ Se implementó y cableó la infraestructura de datos para identidad por ID, unid
 
 ## 6. Salida literal de git log --oneline feat/spec-004-compras..HEAD
 ```
-cf5d794 feat(compras): wire canonical units, conversions and aggregate tests for C-GEM-0025-R1
-4c864c8 (origin/feat/spec-006-cimiento) Merge branch 'main' into feat/spec-006-cimiento
+caee333 (HEAD -> feat/spec-006-cimiento, origin/feat/spec-006-cimiento) feat(compras): wire canonical units, conversions and aggregate tests for C-GEM-0025-R1
+4c864c8 Merge branch 'main' into feat/spec-006-cimiento
 f210c55 (origin/main, main) docs: emitir C-GEM-0025-R1 (cableado del cimiento)
 f4c2a90 feat(database): implement canonical units, unit conversions and v5->v6 migration (C-GEM-0025)
 94ddceb docs: STATUS reconciliado, SPEC-006 renombrada, C-GEM-0025 emitido
@@ -97,6 +97,28 @@ f4c2a90 feat(database): implement canonical units, unit conversions and v5->v6 m
 agents/STATUS.md
 agents/gemini/contracts/C-GEM-0025-R1-cableado.md
 agents/gemini/contracts/C-GEM-0025-cimiento-datos.md
+agents/gemini/executions/C-GEM-0025-cimiento-datos/changed-files.txt
+agents/gemini/executions/C-GEM-0025-cimiento-datos/logs/assembleDebug.log
+agents/gemini/executions/C-GEM-0025-cimiento-datos/logs/testDebugUnitTest.log
+agents/gemini/executions/C-GEM-0025-cimiento-datos/report.md
+app/schemas/com.arpc.shop.core.database.AppDatabase/6.json
+app/src/androidTest/java/com/arpc/shop/MigrationTest.kt
 app/src/androidTest/java/com/arpc/shop/RoomPersistenceTest.kt
+app/src/main/java/com/arpc/shop/core/database/AppDatabase.kt
+app/src/main/java/com/arpc/shop/core/database/Ingredient.kt
+app/src/main/java/com/arpc/shop/core/database/QuantityConversion.kt
+app/src/main/java/com/arpc/shop/core/database/ShoppingItemEntity.kt
+app/src/main/java/com/arpc/shop/core/database/StockItemEntity.kt
+app/src/main/java/com/arpc/shop/core/database/UnitConversionDao.kt
+app/src/main/java/com/arpc/shop/core/database/UnitConversionEntity.kt
+app/src/main/java/com/arpc/shop/core/di/DatabaseModule.kt
+app/src/main/java/com/arpc/shop/core/di/RepositoryModule.kt
+app/src/main/java/com/arpc/shop/core/repository/ShoppingRepository.kt
+app/src/main/java/com/arpc/shop/features/compras/ShoppingIngredientAggregation.kt
+app/src/main/java/com/arpc/shop/features/compras/ShoppingViewModel.kt
+app/src/test/java/com/arpc/shop/core/database/QuantityConversionTest.kt
+app/src/test/java/com/arpc/shop/core/database/ShoppingPersistenceTest.kt
+app/src/test/java/com/arpc/shop/features/compras/ShoppingIngredientAggregationTest.kt
+app/src/test/java/com/arpc/shop/features/compras/ShoppingViewModelConversionTest.kt
 specs/SPEC-006-compras-stock-precios/requirements.md
 ```

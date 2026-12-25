@@ -145,4 +145,69 @@ class ShoppingIngredientAggregationTest {
         assertEquals("Arroz", result.single().name)
         assertEquals(1.75, result.single().quantity, 0.0001)
     }
+
+    @Test
+    fun sameIngredientId_differentNames_groupAsOne() {
+        val localConversions = listOf(
+            UnitConversionEntity(fromUnit = "kg", toUnit = "g", factor = 1000.0, ingredientId = null)
+        )
+        val amounts = listOf(
+            ShoppingIngredientAmount(
+                name = "Arroz", quantity = "200", unit = "g",
+                ingredientId = 7L, canonicalUnit = "g"
+            ),
+            ShoppingIngredientAmount(
+                name = "arroz blanco", quantity = "1", unit = "kg",
+                ingredientId = 7L, canonicalUnit = "g"
+            )
+        )
+
+        val result = aggregateShoppingIngredients(amounts, localConversions)
+
+        assertEquals(1, result.size)
+        assertEquals(1200.0, result[0].quantity, 0.001)
+        assertEquals(7L, result[0].ingredientId)
+        assertFalse(result[0].isConflict)
+    }
+
+    @Test
+    fun missingCanonicalUnit_producesConflict() {
+        val amounts = listOf(
+            ShoppingIngredientAmount(
+                name = "Aceite", quantity = "2", unit = "cucharadas",
+                ingredientId = 9L, canonicalUnit = null
+            )
+        )
+
+        val result = aggregateShoppingIngredients(amounts, emptyList())
+
+        assertEquals(1, result.size)
+        assertTrue(result[0].isConflict)
+    }
+
+    @Test
+    fun nonConvertibleUnit_isNotSummedIntoGroup() {
+        val localConversions = listOf(
+            UnitConversionEntity(fromUnit = "kg", toUnit = "g", factor = 1000.0, ingredientId = null)
+        )
+        val amounts = listOf(
+            ShoppingIngredientAmount(
+                name = "Harina", quantity = "1", unit = "kg",
+                ingredientId = 3L, canonicalUnit = "g"
+            ),
+            ShoppingIngredientAmount(
+                name = "Harina", quantity = "2", unit = "tazas",
+                ingredientId = 3L, canonicalUnit = "g"
+            )
+        )
+
+        val result = aggregateShoppingIngredients(amounts, localConversions)
+
+        val ok = result.filter { !it.isConflict }
+        val bad = result.filter { it.isConflict }
+        assertEquals(1, ok.size)
+        assertEquals(1000.0, ok[0].quantity, 0.001)
+        assertEquals(1, bad.size)
+        assertEquals("tazas", bad[0].unit)
+    }
 }
