@@ -75,6 +75,10 @@ class ShoppingViewModel(
                 val existing = shoppingRepository.getShoppingItems().first()
                     .associateBy { it.id }
                 val conversions = shoppingRepository.getConversions().first()
+                val stockList = shoppingRepository.getStockItems().first()
+                val stockByIngredientId = stockList.filter { it.ingredientId != null }.associateBy { it.ingredientId!! }
+                val stockByName = stockList.associateBy { it.ingredientName.lowercase().trim() }
+
                 val menus = menuRepository.obtenerTodosLosMenus().first()
                     .filter { !it.isTemplate && it.endDate >= start && it.startDate <= end }
                 val menuDays = menus.flatMap { menu ->
@@ -98,9 +102,26 @@ class ShoppingViewModel(
                     }
                 }
                 val generated = aggregateShoppingIngredients(ingredientAmounts, conversions).map { ingredient ->
-                    val normalizedName = ingredient.name.lowercase()
-                    val normalizedUnit = ingredient.unit.lowercase()
+                    val normalizedName = ingredient.name.lowercase().trim()
+                    val normalizedUnit = ingredient.unit.lowercase().trim()
                     val id = "generated:${ingredient.ingredientId ?: normalizedName}:$normalizedUnit"
+
+                    val stockEntity = if (ingredient.ingredientId != null) {
+                        stockByIngredientId[ingredient.ingredientId]
+                    } else {
+                        stockByName[normalizedName]
+                    }
+
+                    val currentStock = stockEntity?.currentStock ?: 0.0
+                    val minThreshold = stockEntity?.minThreshold ?: 0.0
+                    val needed = ingredient.quantity
+
+                    val toBuy = if (ingredient.isConflict) {
+                        0.0
+                    } else {
+                        computeToBuy(needed = needed, current = currentStock, min = minThreshold)
+                    }
+
                     ShoppingItemEntity(
                         id = id,
                         ingredientName = ingredient.name.replaceFirstChar { it.uppercase() },
@@ -109,7 +130,10 @@ class ShoppingViewModel(
                         isPurchased = existing[id]?.isPurchased ?: false,
                         periodName = first.month.name.lowercase().replaceFirstChar { it.uppercase() } + " " + first.year,
                         ingredientId = ingredient.ingredientId,
-                        quantityValue = ingredient.quantity
+                        quantityValue = needed,
+                        stockAtGeneration = currentStock,
+                        minAtGeneration = minThreshold,
+                        toBuyQuantity = toBuy
                     )
                 }
                 shoppingRepository.replaceGeneratedShoppingItems(generated)

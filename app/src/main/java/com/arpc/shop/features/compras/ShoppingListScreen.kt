@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.koin.androidx.compose.koinViewModel
@@ -68,6 +70,13 @@ fun ShoppingListScreen(
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             context.startActivity(intent)
         }
+    }
+
+    val normalItems = remember(uiState.items) {
+        uiState.items.filter { !it.id.contains("conflict") }
+    }
+    val conflictItems = remember(uiState.items) {
+        uiState.items.filter { it.id.contains("conflict") }
     }
 
     Scaffold(
@@ -158,7 +167,7 @@ fun ShoppingListScreen(
                         }
                     }
 
-                    if (uiState.items.isNotEmpty()) {
+                    if (normalItems.isNotEmpty()) {
                         item {
                             Text(
                                 text = "Ingredientes Requeridos",
@@ -166,9 +175,13 @@ fun ShoppingListScreen(
                             )
                         }
 
-                        items(uiState.items, key = { it.id }) { item ->
+                        items(normalItems, key = { it.id }) { item ->
+                            val isEnoughStock = item.toBuyQuantity <= 0.0
+
                             Card(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .alpha(if (isEnoughStock && !item.isPurchased) 0.6f else 1.0f),
                                 colors = CardDefaults.cardColors(
                                     containerColor = if (item.isPurchased) {
                                         MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
@@ -199,17 +212,90 @@ fun ShoppingListScreen(
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             Text(
-                                                text = "${item.quantity} ${item.unit}",
+                                                text = "Necesario: ${item.quantityValue} ${item.unit}",
                                                 style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Text(
+                                                text = "En stock: ${item.stockAtGeneration} ${item.unit} · Mínimo: ${item.minAtGeneration} ${item.unit}",
+                                                style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
-                                    Text(
-                                        text = if (item.isPurchased) "Comprado" else "Pendiente",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (item.isPurchased) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-                                    )
+
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        if (isEnoughStock) {
+                                            Text(
+                                                text = "Suficiente en stock",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "Comprar: ${item.toBuyQuantity} ${item.unit}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        Text(
+                                            text = if (item.isPurchased) "Comprado" else "Pendiente",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (item.isPurchased) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (conflictItems.isNotEmpty()) {
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "Revisar unidades (Sin conversión)",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Text(
+                                text = "Los siguientes ingredientes tienen unidades no convertibles a su unidad canónica o carecen de unidad canónica configurada:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        items(conflictItems, key = { it.id }) { item ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.Warning,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                                            Text(
+                                                text = item.ingredientName,
+                                                style = MaterialTheme.typography.titleMedium
+                                            )
+                                            Text(
+                                                text = "Cantidad original: ${item.quantity} ${item.unit}",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

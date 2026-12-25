@@ -20,6 +20,7 @@ interface ShoppingRepository {
     fun getStockItems(): Flow<List<StockItemEntity>>
     suspend fun saveStockItem(item: StockItemEntity)
     suspend fun updateStockQuantity(id: String, newStock: Double)
+    suspend fun updateStockMinThreshold(id: String, minThreshold: Double)
 
     suspend fun getAdjustments(stockItemId: String): List<StockAdjustmentEntity>
     suspend fun addAdjustment(adjustment: StockAdjustmentEntity)
@@ -65,6 +66,10 @@ class ShoppingRepositoryImpl(
 
     override suspend fun updateStockQuantity(id: String, newStock: Double) {
         shoppingDao.updateStockQuantity(id, newStock)
+    }
+
+    override suspend fun updateStockMinThreshold(id: String, minThreshold: Double) {
+        shoppingDao.updateStockMinThreshold(id, minThreshold)
     }
 
     override suspend fun getAdjustments(stockItemId: String): List<StockAdjustmentEntity> {

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -46,6 +45,7 @@ data class StockItem(
     val currentStock: Double,
     val unit: String,
     val minThreshold: Double = 1.0,
+    val monthlyNeeded: Double = 0.0,
     val history: List<StockAdjustment> = emptyList()
 )
 
@@ -64,14 +64,15 @@ fun InventoryScreen(
     var stockItems by remember {
         mutableStateOf(
             listOf(
-                StockItem("1", "Arroz", 2.5, "kg", 1.0, listOf(StockAdjustment("a1", 2.5, "Stock inicial", "20/12/2026"))),
-                StockItem("2", "Leche", 0.5, "l", 2.0, listOf(StockAdjustment("a2", 3.0, "Stock inicial", "20/12/2026"), StockAdjustment("a3", -2.5, "Consumo", "20/12/2026"))),
-                StockItem("3", "Aceite", 1.0, "l", 0.5, listOf(StockAdjustment("a4", 1.0, "Stock inicial", "20/12/2026")))
+                StockItem("1", "Arroz", 2.5, "kg", 1.0, 3.5, listOf(StockAdjustment("a1", 2.5, "Stock inicial", "20/12/2026"))),
+                StockItem("2", "Leche", 0.5, "l", 2.0, 4.0, listOf(StockAdjustment("a2", 3.0, "Stock inicial", "20/12/2026"), StockAdjustment("a3", -2.5, "Consumo", "20/12/2026"))),
+                StockItem("3", "Aceite", 1.0, "l", 0.5, 2.0, listOf(StockAdjustment("a4", 1.0, "Stock inicial", "20/12/2026")))
             )
         )
     }
 
     var selectedItemForAdjust by remember { mutableStateOf<StockItem?>(null) }
+    var selectedItemForMinEdit by remember { mutableStateOf<StockItem?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -160,6 +161,11 @@ fun InventoryScreen(
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                        Text(
+                                            text = "Mínimo deseado: ${item.minThreshold} ${item.unit}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                         if (isLowStock) {
                                             Text(
                                                 text = "⚠️ Stock bajo (mínimo: ${item.minThreshold} ${item.unit})",
@@ -168,8 +174,13 @@ fun InventoryScreen(
                                             )
                                         }
                                     }
-                                    OutlinedButton(onClick = { selectedItemForAdjust = item }) {
-                                        Text("Ajustar")
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        OutlinedButton(onClick = { selectedItemForAdjust = item }) {
+                                            Text("Ajustar Stock")
+                                        }
+                                        OutlinedButton(onClick = { selectedItemForMinEdit = item }) {
+                                            Text("Editar Mínimo")
+                                        }
                                     }
                                 }
 
@@ -187,6 +198,59 @@ fun InventoryScreen(
                 }
             }
         }
+    }
+
+    selectedItemForMinEdit?.let { item ->
+        var minInput by remember { mutableStateOf(item.minThreshold.toString()) }
+
+        AlertDialog(
+            onDismissRequest = { selectedItemForMinEdit = null },
+            title = { Text("Editar Mínimo: ${item.ingredientName}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Stock mínimo deseado (${item.unit}):",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    OutlinedTextField(
+                        value = minInput,
+                        onValueChange = { minInput = it },
+                        label = { Text("Umbral Mínimo") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    TextButton(
+                        onClick = { minInput = item.monthlyNeeded.toString() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Usar necesidad del mes como mínimo (${item.monthlyNeeded} ${item.unit})")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val newMin = minInput.toDoubleOrNull() ?: item.minThreshold
+                        if (newMin >= 0.0) {
+                            stockItems = stockItems.map { st ->
+                                if (st.id == item.id) {
+                                    val adj = StockAdjustment("adj_${System.currentTimeMillis()}", 0.0, "AJUSTE", "20/12/2026")
+                                    st.copy(minThreshold = newMin, history = st.history + adj)
+                                } else st
+                            }
+                        }
+                        selectedItemForMinEdit = null
+                    }
+                ) {
+                    Text("Guardar Mínimo")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedItemForMinEdit = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 
     selectedItemForAdjust?.let { item ->

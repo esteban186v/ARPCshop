@@ -44,6 +44,9 @@ interface ShoppingDao {
     @Query("UPDATE stock_items SET currentStock = :newStock WHERE id = :id")
     suspend fun updateStockQuantity(id: String, newStock: Double)
 
+    @Query("UPDATE stock_items SET minThreshold = :minThreshold WHERE id = :id")
+    suspend fun updateStockMinThreshold(id: String, minThreshold: Double)
+
     // Stock Adjustments
     @Query("SELECT * FROM stock_adjustments WHERE stockItemId = :stockItemId ORDER BY dateTimestamp ASC")
     suspend fun getAdjustmentsForStock(stockItemId: String): List<StockAdjustmentEntity>

@@ -73,6 +73,7 @@ class ShoppingViewModelConversionTest {
         override fun getStockItems(): Flow<List<StockItemEntity>> = MutableStateFlow(emptyList())
         override suspend fun saveStockItem(item: StockItemEntity) {}
         override suspend fun updateStockQuantity(id: String, newStock: Double) {}
+        override suspend fun updateStockMinThreshold(id: String, minThreshold: Double) {}
         override suspend fun getAdjustments(stockItemId: String): List<StockAdjustmentEntity> = emptyList()
         override suspend fun addAdjustment(adjustment: StockAdjustmentEntity) {}
         override suspend fun revertAdjustment(adjustmentId: String, stockItemId: String, currentStock: Double, amountToRevert: Double) {}
@@ -113,7 +114,7 @@ class ShoppingViewModelConversionTest {
                     ingredient = ingredientHarina
                 )
             ),
-            steps = listOf(RecipeStep(id = 2L, recipeId = 2L, orderIndex = 1, text = "Paso 1"))
+            steps = listOf(RecipeStep(id = 1L, recipeId = 2L, orderIndex = 1, text = "Paso 1"))
         )
 
         val menu = Menu(

@@ -51,6 +51,12 @@ class ShoppingPersistenceTest {
             }
         }
 
+        override suspend fun updateStockMinThreshold(id: String, minThreshold: Double) {
+            stockItems.value = stockItems.value.map {
+                if (it.id == id) it.copy(minThreshold = minThreshold) else it
+            }
+        }
+
         override suspend fun getAdjustments(stockItemId: String): List<StockAdjustmentEntity> {
             return adjustmentsMap[stockItemId] ?: emptyList()
         }
