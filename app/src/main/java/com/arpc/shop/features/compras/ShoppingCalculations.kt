@@ -1,5 +1,6 @@
 package com.arpc.shop.features.compras
 
+import com.arpc.shop.core.database.IngredientStoreUrlEntity
 import com.arpc.shop.core.database.UnitConversionEntity
 import com.arpc.shop.core.database.convertToCanonical
 import kotlin.math.max
@@ -29,4 +30,20 @@ internal fun computeUnitPrice(
 
     if (convertedQty <= 0.0) return null
     return price / convertedQty
+}
+
+internal fun cheapestOption(options: List<IngredientStoreUrlEntity>): IngredientStoreUrlEntity? {
+    val validOptions = options.filter { it.lastUnitPrice != null && it.lastUnitPrice > 0.0 && it.lastUnitPrice.isFinite() }
+    if (validOptions.isEmpty()) return null
+
+    return validOptions.minWithOrNull(
+        Comparator { a, b ->
+            val priceCompare = a.lastUnitPrice!!.compareTo(b.lastUnitPrice!!)
+            if (priceCompare != 0) {
+                priceCompare
+            } else {
+                (b.lastCheckedAt ?: 0L).compareTo(a.lastCheckedAt ?: 0L)
+            }
+        }
+    )
 }
