@@ -2,6 +2,7 @@
 agents/gemini/executions/C-GEM-0026-lista-stock-minimo/changed-files.txt
 agents/gemini/executions/C-GEM-0026-lista-stock-minimo/logs/assembleDebug.log
 agents/gemini/executions/C-GEM-0026-lista-stock-minimo/logs/testDebugUnitTest.log
+agents/gemini/executions/C-GEM-0026-lista-stock-minimo/report.md
 app/src/main/java/com/arpc/shop/core/database/ShoppingDao.kt
 app/src/main/java/com/arpc/shop/core/repository/ShoppingRepository.kt
 app/src/main/java/com/arpc/shop/features/compras/InventoryScreen.kt
