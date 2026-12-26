@@ -46,6 +46,7 @@ data class StockItem(
     val unit: String,
     val minThreshold: Double = 1.0,
     val monthlyNeeded: Double = 0.0,
+    val ingredientId: Long? = null,
     val history: List<StockAdjustment> = emptyList()
 )
 
@@ -59,14 +60,15 @@ data class StockAdjustment(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryScreen(
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onOpenUrlsDialog: (ingredientId: Long, name: String) -> Unit = { _, _ -> }
 ) {
     var stockItems by remember {
         mutableStateOf(
             listOf(
-                StockItem("1", "Arroz", 2.5, "kg", 1.0, 3.5, listOf(StockAdjustment("a1", 2.5, "Stock inicial", "20/12/2026"))),
-                StockItem("2", "Leche", 0.5, "l", 2.0, 4.0, listOf(StockAdjustment("a2", 3.0, "Stock inicial", "20/12/2026"), StockAdjustment("a3", -2.5, "Consumo", "20/12/2026"))),
-                StockItem("3", "Aceite", 1.0, "l", 0.5, 2.0, listOf(StockAdjustment("a4", 1.0, "Stock inicial", "20/12/2026")))
+                StockItem("1", "Arroz", 2.5, "kg", 1.0, 3.5, 10L, listOf(StockAdjustment("a1", 2.5, "Stock inicial", "20/12/2026"))),
+                StockItem("2", "Leche", 0.5, "l", 2.0, 4.0, 11L, listOf(StockAdjustment("a2", 3.0, "Stock inicial", "20/12/2026"), StockAdjustment("a3", -2.5, "Consumo", "20/12/2026"))),
+                StockItem("3", "Aceite", 1.0, "l", 0.5, 2.0, 12L, listOf(StockAdjustment("a4", 1.0, "Stock inicial", "20/12/2026")))
             )
         )
     }
@@ -180,6 +182,11 @@ fun InventoryScreen(
                                         }
                                         OutlinedButton(onClick = { selectedItemForMinEdit = item }) {
                                             Text("Editar Mínimo")
+                                        }
+                                        if (item.ingredientId != null) {
+                                            OutlinedButton(onClick = { onOpenUrlsDialog(item.ingredientId, item.ingredientName) }) {
+                                                Text("URLs Tienda")
+                                            }
                                         }
                                     }
                                 }

@@ -1,6 +1,7 @@
 package com.arpc.shop.features.compras
 
 import com.arpc.shop.core.database.Ingredient
+import com.arpc.shop.core.database.IngredientStoreUrlEntity
 import com.arpc.shop.core.database.Menu
 import com.arpc.shop.core.database.MenuDay
 import com.arpc.shop.core.database.MenuDayWithMeals
@@ -82,6 +83,9 @@ class ShoppingViewModelConversionTest {
         override fun getPriceObservations(): Flow<List<PriceObservationEntity>> = MutableStateFlow(emptyList())
         override suspend fun addPriceObservation(price: PriceObservationEntity) {}
         override fun getConversions(): Flow<List<UnitConversionEntity>> = MutableStateFlow(conversions)
+        override fun getUrlsForIngredientFlow(ingredientId: Long): Flow<List<IngredientStoreUrlEntity>> = MutableStateFlow(emptyList())
+        override suspend fun addIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long = 1L
+        override suspend fun deleteIngredientStoreUrl(id: Long) {}
     }
 
     @Test

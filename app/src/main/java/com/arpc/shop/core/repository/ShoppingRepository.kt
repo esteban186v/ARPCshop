@@ -1,5 +1,7 @@
 package com.arpc.shop.core.repository
 
+import com.arpc.shop.core.database.IngredientStoreUrlDao
+import com.arpc.shop.core.database.IngredientStoreUrlEntity
 import com.arpc.shop.core.database.PriceObservationEntity
 import com.arpc.shop.core.database.ShoppingDao
 import com.arpc.shop.core.database.ShoppingItemEntity
@@ -33,11 +35,16 @@ interface ShoppingRepository {
     suspend fun addPriceObservation(price: PriceObservationEntity)
 
     fun getConversions(): Flow<List<UnitConversionEntity>>
+
+    fun getUrlsForIngredientFlow(ingredientId: Long): Flow<List<IngredientStoreUrlEntity>>
+    suspend fun addIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long
+    suspend fun deleteIngredientStoreUrl(id: Long)
 }
 
 class ShoppingRepositoryImpl(
     private val shoppingDao: ShoppingDao,
-    private val unitConversionDao: UnitConversionDao
+    private val unitConversionDao: UnitConversionDao,
+    private val ingredientStoreUrlDao: IngredientStoreUrlDao? = null
 ) : ShoppingRepository {
 
     override fun getShoppingItems(): Flow<List<ShoppingItemEntity>> = shoppingDao.getAllShoppingItems()
@@ -104,4 +111,16 @@ class ShoppingRepositoryImpl(
     }
 
     override fun getConversions(): Flow<List<UnitConversionEntity>> = unitConversionDao.getAllConversionsFlow()
+
+    override fun getUrlsForIngredientFlow(ingredientId: Long): Flow<List<IngredientStoreUrlEntity>> {
+        return ingredientStoreUrlDao?.getUrlsForIngredientFlow(ingredientId) ?: kotlinx.coroutines.flow.flowOf(emptyList())
+    }
+
+    override suspend fun addIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long {
+        return ingredientStoreUrlDao?.insert(urlEntity) ?: 0L
+    }
+
+    override suspend fun deleteIngredientStoreUrl(id: Long) {
+        ingredientStoreUrlDao?.delete(id)
+    }
 }
