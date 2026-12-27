@@ -17,6 +17,7 @@ class ShoppingPersistenceTest {
         private val adjustmentsMap = mutableMapOf<String, MutableList<StockAdjustmentEntity>>()
         private val stores = MutableStateFlow<List<StoreEntity>>(emptyList())
         private val prices = MutableStateFlow<List<PriceObservationEntity>>(emptyList())
+        private val ingredientUrls = MutableStateFlow<List<IngredientStoreUrlEntity>>(emptyList())
 
         override fun getShoppingItems(): Flow<List<ShoppingItemEntity>> = shoppingItems
 
@@ -91,6 +92,17 @@ class ShoppingPersistenceTest {
         }
 
         override fun getConversions(): Flow<List<UnitConversionEntity>> = MutableStateFlow(emptyList())
+
+        override fun getUrlsForIngredientFlow(ingredientId: Long): Flow<List<IngredientStoreUrlEntity>> = ingredientUrls
+
+        override suspend fun addIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long {
+            ingredientUrls.value = ingredientUrls.value + urlEntity
+            return urlEntity.id
+        }
+
+        override suspend fun deleteIngredientStoreUrl(id: Long) {
+            ingredientUrls.value = ingredientUrls.value.filterNot { it.id == id }
+        }
     }
 
     @Test

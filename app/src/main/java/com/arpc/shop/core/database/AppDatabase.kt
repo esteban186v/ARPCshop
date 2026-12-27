@@ -22,9 +22,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StockAdjustmentEntity::class,
         StoreEntity::class,
         PriceObservationEntity::class,
-        UnitConversionEntity::class
+        UnitConversionEntity::class,
+        IngredientStoreUrlEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,6 +41,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun preparationDao(): PreparationDao
     abstract fun shoppingDao(): ShoppingDao
     abstract fun unitConversionDao(): UnitConversionDao
+    abstract fun ingredientStoreUrlDao(): IngredientStoreUrlDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -235,15 +237,12 @@ abstract class AppDatabase : RoomDatabase() {
 
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // 1. Add columns to ingredients
                 db.execSQL("ALTER TABLE `ingredients` ADD COLUMN `canonicalUnit` TEXT NOT NULL DEFAULT 'unidad'")
                 db.execSQL("ALTER TABLE `ingredients` ADD COLUMN `unitFamily` TEXT NOT NULL DEFAULT 'contable'")
 
-                // 2. Add columns to stock_items
                 db.execSQL("ALTER TABLE `stock_items` ADD COLUMN `ingredientId` INTEGER DEFAULT NULL REFERENCES `ingredients`(`id`) ON DELETE SET NULL")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_items_ingredientId` ON `stock_items` (`ingredientId`)")
 
-                // 3. Add columns to shopping_items
                 db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `ingredientId` INTEGER DEFAULT NULL REFERENCES `ingredients`(`id`) ON DELETE SET NULL")
                 db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `quantityValue` REAL NOT NULL DEFAULT 0.0")
                 db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `stockAtGeneration` REAL NOT NULL DEFAULT 0.0")
@@ -251,7 +250,6 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `toBuyQuantity` REAL NOT NULL DEFAULT 0.0")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_ingredientId` ON `shopping_items` (`ingredientId`)")
 
-                // 4. Create unit_conversions table
                 db.execSQL("""
                     CREATE TABLE IF NOT EXISTS `unit_conversions` (
                         `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -264,7 +262,6 @@ abstract class AppDatabase : RoomDatabase() {
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_unit_conversions_ingredientId` ON `unit_conversions` (`ingredientId`)")
 
-                // 5. Populate universal conversions
                 db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('kg', 'g', 1000.0, NULL)")
                 db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('g', 'g', 1.0, NULL)")
                 db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('mg', 'g', 0.001, NULL)")
@@ -272,7 +269,6 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('ml', 'ml', 1.0, NULL)")
                 db.execSQL("INSERT INTO `unit_conversions` (`fromUnit`, `toUnit`, `factor`, `ingredientId`) VALUES ('unidad', 'unidad', 1.0, NULL)")
 
-                // 6. Match ingredientId by case-insensitive name match
                 db.execSQL("""
                     UPDATE stock_items
                     SET ingredientId = (
@@ -291,7 +287,6 @@ abstract class AppDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
 
-                // Parse quantityValue for shopping_items
                 db.execSQL("""
                     UPDATE shopping_items
                     SET quantityValue = CAST(quantity AS REAL)
@@ -306,6 +301,66 @@ abstract class AppDatabase : RoomDatabase() {
                 }
 
                 android.util.Log.i("Migration_5_6", "Unmapped rows during migration: Stock=$unmappedStock, Shopping=$unmappedShopping")
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `ingredient_store_urls` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `ingredientId` INTEGER NOT NULL,
+                        `storeId` TEXT NOT NULL,
+                        `url` TEXT NOT NULL,
+                        `packageQuantity` REAL NOT NULL,
+                        `packageUnit` TEXT NOT NULL,
+                        `label` TEXT NOT NULL DEFAULT '',
+                        `lastPrice` REAL,
+                        `lastUnitPrice` REAL,
+                        `currency` TEXT NOT NULL DEFAULT 'EUR',
+                        `lastCheckedAt` INTEGER,
+                        `lastStatus` TEXT NOT NULL DEFAULT 'PENDING',
+                        `lastError` TEXT NOT NULL DEFAULT '',
+                        FOREIGN KEY(`ingredientId`) REFERENCES `ingredients`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(`storeId`) REFERENCES `stores`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ingredient_store_urls_ingredientId` ON `ingredient_store_urls` (`ingredientId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ingredient_store_urls_storeId` ON `ingredient_store_urls` (`storeId`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ingredient_store_urls_ingredientId_storeId_url` ON `ingredient_store_urls` (`ingredientId`, `storeId`, `url`)")
+
+                db.execSQL("""
+                    INSERT OR IGNORE INTO `ingredient_store_urls` (
+                        `ingredientId`, `storeId`, `url`, `packageQuantity`, `packageUnit`, `label`, `lastPrice`, `currency`, `lastCheckedAt`, `lastStatus`
+                    )
+                    SELECT
+                        i.id AS ingredientId,
+                        s.id AS storeId,
+                        po.productUrl AS url,
+                        0.0 AS packageQuantity,
+                        'g' AS packageUnit,
+                        '' AS label,
+                        po.price AS lastPrice,
+                        po.currency AS currency,
+                        po.observedAt AS lastCheckedAt,
+                        'PENDING' AS lastStatus
+                    FROM price_observations po
+                    JOIN ingredients i ON LOWER(TRIM(i.name)) = LOWER(TRIM(po.ingredientName))
+                    JOIN stores s ON LOWER(TRIM(s.name)) = LOWER(TRIM(po.storeName))
+                    WHERE po.productUrl IS NOT NULL AND LENGTH(TRIM(po.productUrl)) > 0
+                """.trimIndent())
+
+                val unmigratedPrices = db.query("""
+                    SELECT COUNT(*) FROM price_observations po
+                    WHERE po.productUrl IS NOT NULL AND LENGTH(TRIM(po.productUrl)) > 0
+                    AND NOT EXISTS (
+                        SELECT 1 FROM ingredients i JOIN stores s ON LOWER(TRIM(i.name)) = LOWER(TRIM(po.ingredientName)) AND LOWER(TRIM(s.name)) = LOWER(TRIM(po.storeName))
+                    )
+                """.trimIndent()).use {
+                    if (it.moveToFirst()) it.getInt(0) else 0
+                }
+
+                android.util.Log.i("Migration_6_7", "Unmigrated price observations: $unmigratedPrices")
             }
         }
 
