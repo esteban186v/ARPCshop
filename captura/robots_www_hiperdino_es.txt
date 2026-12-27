@@ -1,0 +1,35 @@
+﻿User-agent: AhrefsBot
+User-agent: PetalBot
+User-agent: GPTBot
+User-agent: SiteAuditBot
+User-agent: dotbot
+
+# Urls with parameters
+Disallow: /*?*
+
+# Technical paths
+Disallow: /search/
+
+# Files
+Disallow: /index.php
+Disallow: /cron.php
+Disallow: /cron.sh
+Disallow: /error_log
+Disallow: /install.php
+Disallow: /LICENSE.html
+Disallow: /LICENSE.txt
+Disallow: /LICENSE_AFL.txt
+Disallow: /STATUS.txt
+Disallow: /get.php
+Disallow: /app/
+Disallow: /lib/
+Disallow: /*.php$
+Disallow: /pkginfo/
+Disallow: /report/
+Disallow: /var/
+Disallow: /*.php$
+
+# Permitir acceso a archivos estáticos esenciales
+Allow: /pub/media/
+Allow: /pub/static/
+

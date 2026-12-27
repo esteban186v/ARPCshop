@@ -45,6 +45,7 @@ import androidx.compose.ui.window.Dialog
 import com.arpc.shop.core.database.IngredientStoreUrlEntity
 import com.arpc.shop.core.database.StoreEntity
 import com.arpc.shop.core.database.UnitConversionEntity
+import com.arpc.shop.core.price.isAutomatable
 import com.arpc.shop.features.recetario.form.COMMON_UNITS
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +64,8 @@ fun IngredientUrlsDialog(
     val context = LocalContext.current
     var showForm by remember { mutableStateOf(false) }
 
+    val cheapest = remember(existingUrls) { cheapestOption(existingUrls) }
+
     fun openUrl(url: String) {
         if (url.startsWith("http")) {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -77,7 +80,7 @@ fun IngredientUrlsDialog(
             tonalElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 560.dp)
+                .heightIn(max = 580.dp)
                 .padding(16.dp)
         ) {
             Column(
@@ -129,6 +132,9 @@ fun IngredientUrlsDialog(
                         ) {
                             items(existingUrls, key = { it.id }) { urlItem ->
                                 val storeName = stores.firstOrNull { it.id == urlItem.storeId }?.name ?: urlItem.storeId
+                                val isCheapest = cheapest != null && cheapest.id == urlItem.id
+                                val isAuto = isAutomatable(urlItem.url)
+
                                 val unitPrice = urlItem.lastPrice?.let { price ->
                                     computeUnitPrice(
                                         price = price,
@@ -142,7 +148,13 @@ fun IngredientUrlsDialog(
 
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (isCheapest) {
+                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant
+                                        }
+                                    )
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Row(
@@ -151,14 +163,33 @@ fun IngredientUrlsDialog(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = storeName,
-                                                    style = MaterialTheme.typography.titleMedium
-                                                )
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(
+                                                        text = storeName,
+                                                        style = MaterialTheme.typography.titleMedium
+                                                    )
+                                                    if (isCheapest) {
+                                                        Spacer(modifier = Modifier.height(4.dp))
+                                                        Text(
+                                                            text = " ⭐ Más barato por unidad",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    }
+                                                }
                                                 Text(
                                                     text = "Paquete: ${urlItem.packageQuantity} ${urlItem.packageUnit}",
                                                     style = MaterialTheme.typography.bodySmall
                                                 )
+
+                                                if (!isAuto) {
+                                                    Text(
+                                                        text = "Precio manual (no automatizable)",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.secondary
+                                                    )
+                                                }
+
                                                 if (urlItem.lastPrice != null) {
                                                     Text(
                                                         text = "Precio: ${urlItem.lastPrice} ${urlItem.currency}",
@@ -169,7 +200,7 @@ fun IngredientUrlsDialog(
                                                         text = if (unitPrice != null) {
                                                             "Precio/unidad: %.4f %s/%s".format(unitPrice, urlItem.currency, canonicalUnit)
                                                         } else {
-                                                            "No comparable: unidad sin conversión"
+                                                            "No comparable: revisa el tamaño del paquete"
                                                         },
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = if (unitPrice != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error

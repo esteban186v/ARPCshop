@@ -1,50 +1,64 @@
-# Contrato C-CLD-0003 — Investigación de obtención de precios por URL
+# Investigación de obtención de precios por URL (C-CLD-0003)
 
-| Campo | Valor |
-|---|---|
-| Spec | SPEC-006-compras-stock-precios |
-| Agente | Claude (fuera del IDE) |
-| Rama | feat/spec-006-urls (misma que 0027, solo docs) |
-| Bloquea a | C-GEM-0028 (fetcher de precios) |
+Fecha: 2026-12-26. Estado: **CERRADA** para las tres tiendas probadas.
+Método: captura de HTML crudo con Invoke-WebRequest, User-Agent propio,
+sin navegador ni JavaScript. robots.txt leído antes de capturar.
 
-## 1. Objetivo
-Determinar, para tiendas reales, si el precio de un producto se puede extraer
-del HTML servido sin ejecutar JavaScript. Sin esta respuesta no se escribe el fetcher.
+## Matriz de decisión
 
-## 2. Insumo del usuario (obligatorio)
-2 o 3 URLs exactas de producto, de tiendas distintas donde el usuario compre.
-Sin URLs reales: DETENERSE y pedirlas.
+| Tienda | robots | Precio en HTML | Veredicto | Estrategia |
+|---|---|---|---|---|
+| HiperDino | Permitido | Sí | **VIABLE** | Meta tag product:price:amount |
+| Mercadona | /product permitido, /api prohibido | No | **SOLO_JS** | Precio manual |
+| Aldi | /can/ prohibido | No capturado | **PROHIBIDO** | Precio manual |
 
-## 3. Método
-Para cada URL:
-1. Descargar el HTML crudo (sin navegador, sin JS).
-2. Buscar el precio en: JSON-LD (schema.org/Product), meta tags OpenGraph,
-   JSON embebido en el HTML, y texto visible.
-3. Registrar el fragmento literal donde aparece el precio, o constatar su ausencia.
-4. Comprobar robots.txt del dominio y si permite el acceso a esa ruta.
-5. Anotar si hay señales de anti-bot (Cloudflare, captcha, 403).
+## HiperDino
+- URL: https://www.hiperdino.es/c9499/cebolla-butty-1-kg.html
+- HTTP 200, 549765 caracteres
+- Fragmento literal (línea 623):
+  <meta property="product:price:amount" content="1.49"/>
+- Respaldo (línea 6651):
+  var productData = {"item_id":"1935","item_name":"Cebolla butty malla 1 kg",
+  "price":1.49,"item_variant":"1 kg","discount":0};
+- Selector primario: meta[property="product:price:amount"] → atributo content
+- Moneda: meta[property="product:price:currency"]
+- Tamaño de paquete: item_variant en productData ("1 kg")
+- **No requirió código postal ni sesión.** El precio servido coincide con el
+  observado en navegador (1.49 EUR).
+- ADVERTENCIA: el texto visible repite "1,49€" incluyendo el precio "Antes".
+  Prohibido extraer del texto visible.
+- Plataforma: Magento (pub/media, pub/static, index.php).
+- robots.txt: las reglas Disallow aplican solo a AhrefsBot, PetalBot, GPTBot,
+  SiteAuditBot y dotbot. No hay grupo User-agent: *. Ruta de producto limpia.
 
-## 4. Entregable
-`docs/INVESTIGACION-PRECIOS.md` con, por tienda:
-- URL probada y fecha
-- ¿Precio en HTML? Sí / No
-- Ubicación exacta y fragmento literal
-- Selector o ruta de extracción propuesta
-- robots.txt: permitido / prohibido
-- Anti-bot: sí / no
-- Veredicto: VIABLE / SOLO_JS / BLOQUEADO
+## Mercadona
+- URL: https://tienda.mercadona.es/product/69089/cebollas-malla
+- HTTP 200, 1902 caracteres (shell de SPA)
+- Fragmento literal (línea 41):
+  <noscript> You need to enable JavaScript to run this app. </noscript>
+- Sin precio ni JSON-LD en el HTML servido.
+- robots.txt: User-agent: * con Disallow: / y Allow: /product.
+  **Disallow: /api explícito.** El endpoint /api/products/{id} queda descartado.
+- Veredicto: SOLO_JS. Precio manual.
 
-Y una recomendación final:
-- Qué tiendas son automatizables y con qué estrategia
-- Cuáles requieren precio manual como fallback
-- Riesgos y frecuencia de refresco recomendada
+## Aldi
+- URL: https://www.aldi.es/can/producto/cebolla-509700999.html
+- robots.txt: User-agent: * con Disallow: /can/
+- La URL de Canarias está dentro de la ruta prohibida. No se capturó.
+- Veredicto: PROHIBIDO. Precio manual. Se respeta la restricción.
 
-## 5. Prohibido
-- Tocar código Android
-- Implementar el fetcher
-- Inventar selectores no verificados en el HTML real
-- Afirmar viabilidad sin haber descargado la página
+## Recomendación de diseño
+1. Lista blanca explícita de dominios automatizables. Solo HiperDino por ahora.
+2. Extractor por meta tag, con respaldo en productData. Nunca texto visible.
+3. Precio manual como camino de primera clase, no como error.
+4. Guardar junto a cada precio: fecha, moneda y región/CP de referencia.
+5. Refresco bajo demanda con caché de 24 h y espaciado entre peticiones.
+6. Si el meta desaparece: marcar ERROR y conservar el último precio conocido.
 
-## 6. Regla de honestidad
-Si una URL no se pudo descargar, declararlo. Un "no verificado" es un resultado
-válido; una afirmación sin evidencia no lo es.
+## Riesgos abiertos
+- El precio puede variar por zona. El valor sin CP coincide en esta prueba,
+  pero no está garantizado para otros productos o islas.
+- Cambios de marcado en Magento romperían el extractor. Mitigado con respaldo
+  y con lastError visible para el usuario.
+- Condiciones de uso pueden restringir el acceso aunque robots lo permita.
+  Uso personal, una petición por producto, bajo demanda.
