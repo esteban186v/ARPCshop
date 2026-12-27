@@ -53,7 +53,7 @@ fun MenuListScreen(
     onCreateMenuClick: () -> Unit
 ) {
     val menus by viewModel.menus.collectAsState()
-    val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale("es", "ES")) }
+    val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.forLanguageTag("es-ES")) }
 
     var deleting by remember { mutableStateOf<com.arpc.shop.core.database.Menu?>(null) }
     deleting?.let { menu ->

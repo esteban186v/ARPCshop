@@ -61,7 +61,7 @@ fun MenuDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val recipes by viewModel.allRecipes.collectAsState()
-    val dateFormatter = remember { SimpleDateFormat("EEEE, dd MMM yyyy", Locale("es", "ES")) }
+    val dateFormatter = remember { SimpleDateFormat("EEEE, dd MMM yyyy", Locale.forLanguageTag("es-ES")) }
 
     var selectedMealForPicker by remember { mutableStateOf<MenuMealWithRecipe?>(null) }
 

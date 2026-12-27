@@ -3,9 +3,9 @@ package com.arpc.shop.navigation
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 
 private enum class Section(val route: String, val label: String, val icon: ImageVector) {
     Home("home", "Inicio", Icons.Default.Home),
-    Recipes("recipes", "Recetas", Icons.Default.List),
+    Recipes("recipes", "Recetas", Icons.AutoMirrored.Filled.List),
     Menus("menus", "Planificador", Icons.Default.DateRange),
     Shopping("shopping", "Compras", Icons.Default.ShoppingCart)
 }

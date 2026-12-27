@@ -125,7 +125,7 @@ class MenuFormViewModel(
             for (menu in activeMenus) {
                 for (d in datesToCheck) {
                     if (d in menu.startDate..menu.endDate) {
-                        val dateStr = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale("es", "ES")).format(java.util.Date(d))
+                        val dateStr = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.forLanguageTag("es-ES")).format(java.util.Date(d))
                         warningsList.add("Advertencia: La fecha $dateStr ya pertenece al menú '${menu.name}'")
                         break
                     }

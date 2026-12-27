@@ -64,7 +64,7 @@ fun CalendarDayPicker(
     modifier: Modifier = Modifier
 ) {
     var calendarMonth by remember { mutableStateOf(Calendar.getInstance().apply { set(Calendar.DAY_OF_MONTH, 1) }) }
-    val monthTitleFormatter = remember { SimpleDateFormat("MMMM yyyy", Locale("es", "ES")) }
+    val monthTitleFormatter = remember { SimpleDateFormat("MMMM yyyy", Locale.forLanguageTag("es-ES")) }
 
     val todayMidnight = remember { normalizeToLocalMidnight(System.currentTimeMillis()) }
     val normalizedSelectedSet = remember(selectedDates) {

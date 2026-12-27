@@ -84,7 +84,7 @@ fun MenuFormScreen(
         ).show()
     }
 
-    val dateFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale("es", "ES")) }
+    val dateFormatter = remember { SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("es-ES")) }
 
     val daysOfWeek = listOf(
         1 to "Lunes",
