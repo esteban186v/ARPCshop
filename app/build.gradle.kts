@@ -67,9 +67,6 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
-    // ML Kit
-    implementation(libs.mlkit.text.recognition)
-
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.junit.ext)
