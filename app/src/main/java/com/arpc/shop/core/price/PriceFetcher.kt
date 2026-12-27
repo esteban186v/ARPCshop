@@ -12,6 +12,49 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.GZIPInputStream
 
+internal fun applyFetchResult(
+    existing: IngredientStoreUrlEntity,
+    outcome: FetchOutcome,
+    canonicalUnit: String,
+    conversions: List<UnitConversionEntity>,
+    now: Long
+): IngredientStoreUrlEntity {
+    return when (outcome) {
+        is FetchOutcome.Success -> {
+            val computedUnit = computeUnitPrice(
+                price = outcome.price,
+                packageQuantity = existing.packageQuantity,
+                packageUnit = existing.packageUnit,
+                canonicalUnit = canonicalUnit,
+                conversions = conversions,
+                ingredientId = existing.ingredientId
+            )
+            existing.copy(
+                lastPrice = outcome.price,
+                lastUnitPrice = computedUnit,
+                currency = outcome.currency,
+                lastCheckedAt = now,
+                lastStatus = "OK",
+                lastError = ""
+            )
+        }
+        is FetchOutcome.NotFound -> {
+            existing.copy(
+                lastCheckedAt = now,
+                lastStatus = "NOT_FOUND",
+                lastError = "Página no encontrada (HTTP 404)"
+            )
+        }
+        is FetchOutcome.Failure -> {
+            existing.copy(
+                lastCheckedAt = now,
+                lastStatus = "ERROR",
+                lastError = outcome.message
+            )
+        }
+    }
+}
+
 class PriceFetcher {
 
     private var lastFetchTimestamp: Long = 0L
@@ -24,7 +67,6 @@ class PriceFetcher {
     ): IngredientStoreUrlEntity = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
 
-        // 1. Check if store URL is automatable
         if (!isAutomatable(urlEntity.url)) {
             return@withContext urlEntity.copy(
                 lastStatus = "PENDING",
@@ -32,13 +74,11 @@ class PriceFetcher {
             )
         }
 
-        // 2. 24-hour Cache check
         val lastCheck = urlEntity.lastCheckedAt ?: 0L
         if (!forceRefresh && (now - lastCheck) < 24 * 60 * 60 * 1000L) {
             return@withContext urlEntity
         }
 
-        // 3. Spacing of at least 1000 ms between network calls
         val elapsed = now - lastFetchTimestamp
         if (elapsed < 1000L) {
             delay(1000L - elapsed)
@@ -55,17 +95,21 @@ class PriceFetcher {
 
             val responseCode = connection.responseCode
             if (responseCode == 404) {
-                return@withContext urlEntity.copy(
-                    lastCheckedAt = System.currentTimeMillis(),
-                    lastStatus = "NOT_FOUND",
-                    lastError = "Página no encontrada (HTTP 404)"
+                return@withContext applyFetchResult(
+                    existing = urlEntity,
+                    outcome = FetchOutcome.NotFound,
+                    canonicalUnit = canonicalUnit,
+                    conversions = conversions,
+                    now = System.currentTimeMillis()
                 )
             }
             if (responseCode != 200) {
-                return@withContext urlEntity.copy(
-                    lastCheckedAt = System.currentTimeMillis(),
-                    lastStatus = "ERROR",
-                    lastError = "Error de servidor HTTP $responseCode"
+                return@withContext applyFetchResult(
+                    existing = urlEntity,
+                    outcome = FetchOutcome.Failure("Error de servidor HTTP $responseCode"),
+                    canonicalUnit = canonicalUnit,
+                    conversions = conversions,
+                    now = System.currentTimeMillis()
                 )
             }
 
@@ -79,36 +123,29 @@ class PriceFetcher {
 
             val reading = extractPrice(html)
             if (reading != null) {
-                val computedUnit = computeUnitPrice(
-                    price = reading.price,
-                    packageQuantity = urlEntity.packageQuantity,
-                    packageUnit = urlEntity.packageUnit,
+                applyFetchResult(
+                    existing = urlEntity,
+                    outcome = FetchOutcome.Success(reading.price, reading.currency, reading.packageHint),
                     canonicalUnit = canonicalUnit,
                     conversions = conversions,
-                    ingredientId = urlEntity.ingredientId
-                )
-
-                urlEntity.copy(
-                    lastPrice = reading.price,
-                    lastUnitPrice = computedUnit,
-                    currency = reading.currency,
-                    lastCheckedAt = System.currentTimeMillis(),
-                    lastStatus = "OK",
-                    lastError = ""
+                    now = System.currentTimeMillis()
                 )
             } else {
-                // Preserve last known price on extraction failure, record ERROR
-                urlEntity.copy(
-                    lastCheckedAt = System.currentTimeMillis(),
-                    lastStatus = "ERROR",
-                    lastError = "No se pudo extraer el precio del contenido de la página"
+                applyFetchResult(
+                    existing = urlEntity,
+                    outcome = FetchOutcome.Failure("No se pudo extraer el precio del contenido de la página"),
+                    canonicalUnit = canonicalUnit,
+                    conversions = conversions,
+                    now = System.currentTimeMillis()
                 )
             }
         } catch (e: Exception) {
-            urlEntity.copy(
-                lastCheckedAt = System.currentTimeMillis(),
-                lastStatus = "ERROR",
-                lastError = e.message ?: "Fallo de conexión"
+            applyFetchResult(
+                existing = urlEntity,
+                outcome = FetchOutcome.Failure(e.message ?: "Fallo de conexión"),
+                canonicalUnit = canonicalUnit,
+                conversions = conversions,
+                now = System.currentTimeMillis()
             )
         }
     }
