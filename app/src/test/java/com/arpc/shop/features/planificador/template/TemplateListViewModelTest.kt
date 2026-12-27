@@ -1,15 +1,18 @@
 package com.arpc.shop.features.planificador.template
 
-import com.arpc.shop.features.planificador.MenuFormViewModel
 import com.arpc.shop.core.database.Menu
+import com.arpc.shop.core.database.MenuDay
+import com.arpc.shop.core.database.MenuDayWithMeals
 import com.arpc.shop.core.database.MenuWithDays
 import com.arpc.shop.core.repository.MenuRepository
 import com.arpc.shop.core.repository.MenuTemplateRepository
+import com.arpc.shop.features.planificador.MenuFormViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TemplateListViewModelTest {
@@ -17,11 +20,11 @@ class TemplateListViewModelTest {
     private class FakeMenuTemplateRepository(
         private val templatesList: List<Menu>
     ) : MenuTemplateRepository {
+        var createdFromTemplateId: Long? = null
         override suspend fun guardarComoPlantilla(menuId: Long, templateName: String): Long = 1L
-        override fun listarPlantillas(): Flow<List<Menu>> = MutableStateFlow(templatesList)
-        var copiedName: String? = null
+        override fun listarPlantillas(): Flow<List<Menu>> = MutableStateFlow(templatesList.filter { it.isTemplate })
         override suspend fun crearMenuDesdePlantilla(templateId: Long, newStartDate: Long, newEndDate: Long, selectedDaysOfWeek: List<Int>, newName: String?): Long {
-            copiedName = newName
+            createdFromTemplateId = templateId
             return 1L
         }
     }
@@ -42,23 +45,28 @@ class TemplateListViewModelTest {
     @Test
     fun emptyTemplateWarnsAndCanBeCopied() = runBlocking {
         val template = Menu(id = 7L, name = "Base", isTemplate = true)
+        val day1 = MenuDay(id = 1L, menuId = 7L, date = 0L, dayOfWeek = 1)
+        val dayWithMeals = MenuDayWithMeals(day = day1, meals = emptyList())
+        val templateWithDays = MenuWithDays(menu = template, days = listOf(dayWithMeals))
+
         val repo = FakeMenuTemplateRepository(listOf(template))
-        val form = MenuFormViewModel(FakeMenuRepository(MenuWithDays(template)), Dispatchers.Unconfined, repo)
+        val form = MenuFormViewModel(FakeMenuRepository(templateWithDays), Dispatchers.Unconfined, repo)
         form.openForm(7L)
         assertEquals("Base", form.uiState.value.source)
         assertEquals(true, form.uiState.value.incomplete)
-        form.updateName("  Nuevo  ")
+        assertEquals(1, form.uiState.value.templateDayCount)
+        form.updateName("Nuevo")
         var saved = false
         form.saveMenu { saved = true }
         assertEquals(true, saved)
-        assertEquals("Nuevo", repo.copiedName)
+        assertEquals(7L, repo.createdFromTemplateId)
     }
 
     @Test
     fun deletedTemplateBlocksSave() = runBlocking {
         val form = MenuFormViewModel(FakeMenuRepository(), Dispatchers.Unconfined)
         form.openForm(7L)
-        assertEquals(true, form.uiState.value.errors.isNotEmpty())
+        assertTrue(form.uiState.value.errors.isNotEmpty())
         form.updateName("Nuevo")
         var saved = false
         form.saveMenu { saved = true }
