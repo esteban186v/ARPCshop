@@ -166,28 +166,26 @@ class MenuFormViewModel(
         viewModelScope.launch(dispatcher) {
             try {
                 if (state.templateId != null) {
-                    val datesToUse = if (state.selectedDates.isNotEmpty()) state.selectedDates else {
-                        // Generate dates from startDate to endDate
-                        val list = mutableListOf<Long>()
-                        var cur = state.startDate
-                        while (cur <= state.endDate) {
-                            list.add(cur)
-                            cur = calendarDay(cur, 1)
-                        }
-                        list
+                    if (state.selectedDates.isNotEmpty()) {
+                        val cyclicMapping = mapTemplateDaysToDates(state.templateDayCount, state.selectedDates)
+                        check(cyclicMapping.isNotEmpty()) { "Debes seleccionar al menos una fecha para aplicar la plantilla." }
+
+                        val id = requireNotNull(templates).crearMenuDesdePlantillaEnFechas(
+                            templateId = state.templateId,
+                            dateToTemplateDayIndex = cyclicMapping,
+                            newName = state.name.trim()
+                        )
+                        check(id > 0) { "La plantilla ya no está disponible." }
+                    } else {
+                        val id = requireNotNull(templates).crearMenuDesdePlantilla(
+                            templateId = state.templateId,
+                            newStartDate = state.startDate,
+                            newEndDate = state.endDate,
+                            selectedDaysOfWeek = state.selectedDays.sorted(),
+                            newName = state.name.trim()
+                        )
+                        check(id > 0) { "La plantilla ya no está disponible." }
                     }
-
-                    val cyclicMapping = mapTemplateDaysToDates(state.templateDayCount, datesToUse)
-                    check(cyclicMapping.isNotEmpty()) { "Debes seleccionar al menos una fecha para aplicar la plantilla." }
-
-                    val startMs = cyclicMapping.minOf { it.first }
-                    val endMs = cyclicMapping.maxOf { it.first }
-
-                    val id = requireNotNull(templates).crearMenuDesdePlantilla(
-                        state.templateId, startMs, endMs,
-                        state.selectedDays.sorted(), state.name.trim()
-                    )
-                    check(id > 0) { "La plantilla ya no está disponible." }
                 } else {
                     menuRepository.crearMenu(
                         name = state.name.trim(),

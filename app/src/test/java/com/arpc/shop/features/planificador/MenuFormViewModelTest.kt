@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -53,9 +54,11 @@ class MenuFormViewModelTest {
         var createdEndDate: Long? = null
         var createdDays: List<Int>? = null
         var createdName: String? = null
+        var createdEnFechasMapping: List<Pair<Long, Int>>? = null
 
         override suspend fun guardarComoPlantilla(menuId: Long, templateName: String): Long = 1L
         override fun listarPlantillas(): Flow<List<Menu>> = MutableStateFlow(emptyList())
+
         override suspend fun crearMenuDesdePlantilla(
             templateId: Long,
             newStartDate: Long,
@@ -69,6 +72,17 @@ class MenuFormViewModelTest {
             createdDays = selectedDaysOfWeek
             createdName = newName
             return 10L
+        }
+
+        override suspend fun crearMenuDesdePlantillaEnFechas(
+            templateId: Long,
+            dateToTemplateDayIndex: List<Pair<Long, Int>>,
+            newName: String
+        ): Long {
+            createdFromTemplateId = templateId
+            createdEnFechasMapping = dateToTemplateDayIndex
+            createdName = newName
+            return 20L
         }
     }
 
@@ -165,7 +179,7 @@ class MenuFormViewModelTest {
     }
 
     @Test
-    fun saveMenu_templateMode_invokesCrearMenuDesdePlantilla() = runBlocking {
+    fun saveMenu_withoutExplicitDates_usesLegacyCrearMenuDesdePlantilla() = runBlocking {
         val menu = Menu(id = 5L, name = "Plantilla Verano", isTemplate = true)
         val day1 = MenuDay(id = 1L, menuId = 5L, date = 0L, dayOfWeek = 1)
         val dayWithMeals = MenuDayWithMeals(day = day1, meals = emptyList())
@@ -192,10 +206,12 @@ class MenuFormViewModelTest {
         assertEquals(5L, templateRepo.createdFromTemplateId)
         assertEquals(start, templateRepo.createdStartDate)
         assertEquals(end, templateRepo.createdEndDate)
+        assertNull(templateRepo.createdEnFechasMapping)
     }
 
     @Test
-    fun saveMenu_templateModeWithSelectedDates_mapsCyclicallyToTemplateDays() = runBlocking {
+    fun saveMenu_with4NonContiguousExplicitDates_invokesCrearMenuDesdePlantillaEnFechasWithExact4DatesAndCyclicIndices() = runBlocking {
+        // 3-day template
         val menu = Menu(id = 5L, name = "Plantilla 3 Días", isTemplate = true)
         val day1 = MenuDay(id = 1L, menuId = 5L, date = 0L, dayOfWeek = 1)
         val day2 = MenuDay(id = 2L, menuId = 5L, date = 0L, dayOfWeek = 2)
@@ -210,17 +226,18 @@ class MenuFormViewModelTest {
         val templateRepo = FakeMenuTemplateRepository()
         val viewModel = MenuFormViewModel(menuRepo, Dispatchers.Unconfined, templates = templateRepo)
 
-        val date1 = calendarDay(System.currentTimeMillis(), 1)
-        val date2 = calendarDay(System.currentTimeMillis(), 2)
-        val date3 = calendarDay(System.currentTimeMillis(), 3)
-        val date4 = calendarDay(System.currentTimeMillis(), 4)
+        // 4 non-contiguous dates: Day 1, Day 3, Day 7, Day 10
+        val d1 = calendarDay(System.currentTimeMillis(), 1)
+        val d3 = calendarDay(System.currentTimeMillis(), 3)
+        val d7 = calendarDay(System.currentTimeMillis(), 7)
+        val d10 = calendarDay(System.currentTimeMillis(), 10)
 
         viewModel.openForm(5L)
-        viewModel.updateName("Menú Cíclico")
-        viewModel.toggleDate(date1)
-        viewModel.toggleDate(date2)
-        viewModel.toggleDate(date3)
-        viewModel.toggleDate(date4)
+        viewModel.updateName("Menú 4 Días No Contiguos")
+        viewModel.toggleDate(d1)
+        viewModel.toggleDate(d3)
+        viewModel.toggleDate(d7)
+        viewModel.toggleDate(d10)
 
         var savedCalled = false
         viewModel.saveMenu { savedCalled = true }
@@ -228,9 +245,17 @@ class MenuFormViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state.errors.isEmpty())
         assertEquals(true, savedCalled)
-        assertEquals(5L, templateRepo.createdFromTemplateId)
-        assertEquals(date1, templateRepo.createdStartDate)
-        assertEquals(date4, templateRepo.createdEndDate)
+
+        val mapping = requireNotNull(templateRepo.createdEnFechasMapping)
+
+        // AC-1 & AC-3: Exactly 4 dates created, no unselected intermediate dates (Day 2, 4, 5, 6, 8, 9)
+        assertEquals(4, mapping.size)
+        val createdDates = mapping.map { it.first }
+        assertEquals(listOf(d1, d3, d7, d10), createdDates)
+
+        // AC-2: Cyclic indices order 0, 1, 2, 0
+        val createdIndices = mapping.map { it.second }
+        assertEquals(listOf(0, 1, 2, 0), createdIndices)
     }
 
     @Test

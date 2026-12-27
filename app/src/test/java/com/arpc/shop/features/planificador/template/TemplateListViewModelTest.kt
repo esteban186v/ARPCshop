@@ -27,6 +27,10 @@ class TemplateListViewModelTest {
             createdFromTemplateId = templateId
             return 1L
         }
+        override suspend fun crearMenuDesdePlantillaEnFechas(templateId: Long, dateToTemplateDayIndex: List<Pair<Long, Int>>, newName: String): Long {
+            createdFromTemplateId = templateId
+            return 1L
+        }
     }
 
     private class FakeMenuRepository(val data: MenuWithDays? = null) : MenuRepository {

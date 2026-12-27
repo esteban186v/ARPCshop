@@ -22,6 +22,12 @@ interface MenuTemplateRepository {
         selectedDaysOfWeek: List<Int>,
         newName: String? = null
     ): Long
+
+    suspend fun crearMenuDesdePlantillaEnFechas(
+        templateId: Long,
+        dateToTemplateDayIndex: List<Pair<Long, Int>>,
+        newName: String
+    ): Long
 }
 
 class MenuTemplateRepositoryImpl(
@@ -150,6 +156,73 @@ class MenuTemplateRepositoryImpl(
             }
 
             calendar.add(Calendar.DAY_OF_MONTH, 1)
+        }
+
+        newMenuId
+    }
+
+    override suspend fun crearMenuDesdePlantillaEnFechas(
+        templateId: Long,
+        dateToTemplateDayIndex: List<Pair<Long, Int>>,
+        newName: String
+    ): Long = atomic {
+        if (dateToTemplateDayIndex.isEmpty()) return@atomic 0L
+
+        val templateMenuWithDays = menuDao.getMenuWithDays(templateId).firstOrNull()
+            ?: return@atomic 0L
+
+        val sortedTemplateDays = templateMenuWithDays.days
+            .sortedWith(compareBy({ it.day.date }, { it.day.id }))
+
+        val minDate = dateToTemplateDayIndex.minOf { it.first }
+        val maxDate = dateToTemplateDayIndex.maxOf { it.first }
+
+        val newMenu = Menu(
+            name = newName,
+            startDate = minDate,
+            endDate = maxDate,
+            isTemplate = false
+        )
+        val newMenuId = menuDao.insert(newMenu)
+
+        for ((exactDate, templateDayIndex) in dateToTemplateDayIndex) {
+            val calendar = Calendar.getInstance().apply {
+                timeInMillis = exactDate
+            }
+            val calDay = calendar.get(Calendar.DAY_OF_WEEK)
+            val dayOfWeek = if (calDay == Calendar.SUNDAY) 7 else calDay - 1
+
+            val menuDay = MenuDay(
+                menuId = newMenuId,
+                date = exactDate,
+                dayOfWeek = dayOfWeek
+            )
+            val dayId = menuDayDao.insert(menuDay)
+
+            val templateDayWithMeals = if (sortedTemplateDays.isNotEmpty()) {
+                val safeIndex = ((templateDayIndex % sortedTemplateDays.size) + sortedTemplateDays.size) % sortedTemplateDays.size
+                sortedTemplateDays[safeIndex]
+            } else null
+
+            if (templateDayWithMeals != null && templateDayWithMeals.meals.isNotEmpty()) {
+                val meals = templateDayWithMeals.meals.map { mealWithRecipe ->
+                    MenuMeal(
+                        menuDayId = dayId,
+                        mealType = mealWithRecipe.meal.mealType,
+                        recipeId = mealWithRecipe.meal.recipeId
+                    )
+                }
+                menuMealDao.insertAll(meals)
+            } else {
+                val defaultMeals = DEFAULT_MEAL_TYPES.map { mealType ->
+                    MenuMeal(
+                        menuDayId = dayId,
+                        mealType = mealType,
+                        recipeId = null
+                    )
+                }
+                menuMealDao.insertAll(defaultMeals)
+            }
         }
 
         newMenuId
