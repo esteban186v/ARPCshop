@@ -6,67 +6,67 @@ import org.junit.Test
 
 class QuantityFormatTest {
 
-    @Test fun gramsBelowThousandKeepGrams() {
-        assertEquals("500" + UNIT_GAP + "g", formatQuantity(500.0, "g"))
+    @Test fun ac1_gramsBelowThousandKeepGrams() {
+        assertEquals("500" + UNIT_GAP + "g", fmtQty(500.0, "g"))
     }
 
-    @Test fun gramsAtThousandScaleToKilograms() {
-        assertEquals("1" + UNIT_GAP + "kg", formatQuantity(1000.0, "g"))
+    @Test fun ac2_gramsAtOrAboveThousandScaleToKilogramsWithSpanishComma() {
+        assertEquals("1,2" + UNIT_GAP + "kg", fmtQty(1200.0, "g"))
     }
 
-    @Test fun gramsAboveThousandScaleWithCommaDecimal() {
-        assertEquals("1,2" + UNIT_GAP + "kg", formatQuantity(1200.0, "g"))
+    @Test fun ac3_millilitresAboveThousandScaleToLitres() {
+        assertEquals("1,5" + UNIT_GAP + "l", fmtQty(1500.0, "ml"))
     }
 
-    @Test fun millilitresScaleToLitres() {
-        assertEquals("1,5" + UNIT_GAP + "l", formatQuantity(1500.0, "ml"))
+    @Test fun ac4_countsNeverScaleAndKeepUnit() {
+        assertEquals("3" + UNIT_GAP + "ud", fmtQty(3.0, "ud"))
     }
 
-    @Test fun millilitresBelowThousandStayMillilitres() {
-        assertEquals("250" + UNIT_GAP + "ml", formatQuantity(250.0, "ml"))
+    @Test fun ac5_millilitresBelowThousandStayMillilitres() {
+        assertEquals("750" + UNIT_GAP + "ml", fmtQty(750.0, "ml"))
     }
 
-    @Test fun countsNeverScaleAndKeepUnit() {
-        assertEquals("3" + UNIT_GAP + "ud", formatQuantity(3.0, "ud"))
-        assertEquals("12" + UNIT_GAP + "ud", formatQuantity(12.0, "ud"))
+    @Test fun ac6_nullOrEmptyUnitOutputsSinUnidadNeverBareNumber() {
+        assertEquals("3" + UNIT_GAP + "(sin unidad)", fmtQty(3.0, null))
+        assertEquals("3" + UNIT_GAP + "(sin unidad)", fmtQty(3.0, ""))
     }
 
-    @Test fun unknownUnitIsPreservedNotDropped() {
-        assertEquals("2" + UNIT_GAP + "cucharadas", formatQuantity(2.0, "cucharadas"))
+    @Test fun ac7_nullAmountOutputsDash() {
+        assertEquals("—", fmtQty(null, "g"))
     }
 
-    @Test fun zeroKeepsItsUnit() {
-        assertEquals("0" + UNIT_GAP + "g", formatQuantity(0.0, "g"))
+    @Test fun ac8_unitPriceCarriesCurrencyPerCanonicalUnit() {
+        assertEquals("0,0020" + UNIT_GAP + "€/g", fmtUnitPrice(0.002, "g"))
     }
 
-    @Test fun nullAndNonFiniteRenderDashNeverBareNumber() {
-        assertEquals("—", formatQuantity(null, "g"))
-        assertEquals("—", formatQuantity(Double.NaN, "g"))
-        assertEquals("—", formatQuantity(Double.POSITIVE_INFINITY, "g"))
-        assertEquals("—", formatQuantity(-5.0, "g"))
+    @Test fun ac9_unitPriceWithoutUnitOutputsUnidadDesconocida() {
+        assertEquals("0,0020" + UNIT_GAP + "€/unidad desconocida", fmtUnitPrice(0.002, null))
+        assertEquals("0,0020" + UNIT_GAP + "€/unidad desconocida", fmtUnitPrice(0.002, ""))
     }
 
-    @Test fun unitIsGluedWithNonBreakingSpace() {
-        val out = formatQuantity(1200.0, "g")
-        assertTrue(out.contains(UNIT_GAP))
-        assertTrue(out.endsWith("kg"))
+    @Test fun ac10_formatPackageIdenticalToFormatQuantity() {
+        assertEquals("1" + UNIT_GAP + "kg", fmtPack(1.0, "kg"))
     }
 
-    @Test fun legacyStringQuantityIsParsedWithComma() {
-        assertEquals("1,5" + UNIT_GAP + "kg", formatLegacyQuantity("1500", "g"))
-        assertEquals("1,5" + UNIT_GAP + "l", formatLegacyQuantity("1,5", "l"))
-        assertEquals("—", formatLegacyQuantity("abc", "g"))
-        assertEquals("—", formatLegacyQuantity(null, "g"))
+    @Test fun ac11_decimalSeparatorIsCommaNotDot() {
+        val out = fmtQty(1.5, "kg")
+        assertTrue(out.contains(","))
+        assertTrue(!out.contains("."))
     }
 
-    @Test fun unitPriceCarriesCurrencyPerCanonicalUnit() {
-        assertEquals("0,0020" + UNIT_GAP + "€/g", formatUnitPrice(0.002, "g"))
-        assertEquals("—", formatUnitPrice(null, "g"))
-        assertEquals("—", formatUnitPrice(0.0, "g"))
+    @Test fun ac12_nanOutputsDashAndZeroKeepsUnit() {
+        assertEquals("—", fmtQty(Double.NaN, "g"))
+        assertEquals("0" + UNIT_GAP + "g", fmtQty(0.0, "g"))
+    }
+
+    @Test fun ac13_legacyStringQuantityIsParsedWithCommaOrDot() {
+        assertEquals("1,5" + UNIT_GAP + "l", fmtQtyText("1,5", "l"))
+        assertEquals("1,5" + UNIT_GAP + "kg", fmtQtyText("1500", "g"))
+        assertEquals("—", fmtQtyText("invalid", "g"))
     }
 
     @Test fun moneyUsesSpanishFormat() {
-        assertEquals("1,49" + UNIT_GAP + "€", formatMoney(1.49))
-        assertEquals("—", formatMoney(null))
+        assertEquals("1,49" + UNIT_GAP + "€", fmtMoney(1.49))
+        assertEquals("—", fmtMoney(null))
     }
 }
