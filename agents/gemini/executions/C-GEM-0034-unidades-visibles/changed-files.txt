@@ -1,0 +1,10 @@
+﻿agents/STATUS.md
+agents/gemini/executions/C-GEM-0034-unidades-visibles/changed-files.txt
+agents/gemini/executions/C-GEM-0034-unidades-visibles/logs/assembleDebug.log
+agents/gemini/executions/C-GEM-0034-unidades-visibles/logs/testDebugUnitTest.log
+agents/gemini/executions/C-GEM-0034-unidades-visibles/report.md
+app/src/main/java/com/arpc/shop/core/ui/QuantityFormat.kt
+app/src/main/java/com/arpc/shop/features/compras/IngredientUrlsDialog.kt
+app/src/main/java/com/arpc/shop/features/compras/InventoryScreen.kt
+app/src/main/java/com/arpc/shop/features/compras/ShoppingListScreen.kt
+app/src/test/java/com/arpc/shop/core/ui/QuantityFormatTest.kt

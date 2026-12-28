@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +15,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -32,6 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,11 +51,61 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.arpc.shop.core.ui.formatLegacyQuantity
+import com.arpc.shop.core.ui.formatMoney
+import com.arpc.shop.core.ui.formatQuantity
 import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ShoppingQuantitySummary(
+    required: Double?,
+    stock: Double?,
+    minimum: Double?,
+    toBuy: Double?,
+    unit: String?,
+    modifier: Modifier = Modifier
+) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        QuantityPill("Requerido", formatQuantity(required, unit), emphasized = false)
+        QuantityPill("En stock", formatQuantity(stock, unit), emphasized = false)
+        QuantityPill("Mínimo", formatQuantity(minimum, unit), emphasized = false)
+        QuantityPill("Comprar", formatQuantity(toBuy, unit), emphasized = true)
+    }
+}
+
+@Composable
+private fun QuantityPill(label: String, valueWithUnit: String, emphasized: Boolean) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = if (emphasized) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer
+                       else MaterialTheme.colorScheme.onSurfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, style = MaterialTheme.typography.labelSmall)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = valueWithUnit,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (emphasized) FontWeight.Bold else FontWeight.SemiBold
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -190,60 +245,49 @@ fun ShoppingListScreen(
                                     }
                                 )
                             ) {
-                                Row(
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                        .padding(16.dp)
                                 ) {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Checkbox(
-                                            checked = item.isPurchased,
-                                            onCheckedChange = { viewModel.togglePurchased(item.id) }
-                                        )
-                                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Checkbox(
+                                                checked = item.isPurchased,
+                                                onCheckedChange = { viewModel.togglePurchased(item.id) }
+                                            )
                                             Text(
                                                 text = item.ingredientName,
-                                                style = MaterialTheme.typography.titleMedium
-                                            )
-                                            Spacer(modifier = Modifier.height(2.dp))
-                                            Text(
-                                                text = "Necesario: ${item.quantityValue} ${item.unit}",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                text = "En stock: ${item.stockAtGeneration} ${item.unit} · Mínimo: ${item.minAtGeneration} ${item.unit}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        if (isEnoughStock) {
-                                            Text(
-                                                text = "Suficiente en stock",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.secondary
-                                            )
-                                        } else {
-                                            Text(
-                                                text = "Comprar: ${item.toBuyQuantity} ${item.unit}",
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.primary
+                                                modifier = Modifier.padding(start = 8.dp)
                                             )
                                         }
+
                                         Text(
-                                            text = if (item.isPurchased) "Comprado" else "Pendiente",
-                                            style = MaterialTheme.typography.labelSmall,
+                                            text = if (item.isPurchased) "Comprado" else if (isEnoughStock) "Suficiente en stock" else "Pendiente",
+                                            style = MaterialTheme.typography.labelMedium,
                                             color = if (item.isPurchased) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
                                         )
                                     }
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    val reqValue = if (item.quantityValue > 0.0) item.quantityValue else item.quantity.toDoubleOrNull() ?: 0.0
+
+                                    ShoppingQuantitySummary(
+                                        required = reqValue,
+                                        stock = item.stockAtGeneration,
+                                        minimum = item.minAtGeneration,
+                                        toBuy = item.toBuyQuantity,
+                                        unit = item.unit
+                                    )
                                 }
                             }
                         }
@@ -290,9 +334,14 @@ fun ShoppingListScreen(
                                                 style = MaterialTheme.typography.titleMedium
                                             )
                                             Text(
-                                                text = "Cantidad original: ${item.quantity} ${item.unit}",
+                                                text = "Cantidad original: " + formatLegacyQuantity(item.quantity, item.unit),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onErrorContainer
+                                            )
+                                            Text(
+                                                text = "No se pudo convertir «${item.unit}» a la unidad del ingrediente",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.error
                                             )
                                         }
                                     }
@@ -339,7 +388,7 @@ fun ShoppingListScreen(
                                             )
                                         }
                                         Text(
-                                            text = "%.2f %s".format(price.price, price.currency),
+                                            text = formatMoney(price.price),
                                             style = MaterialTheme.typography.titleLarge,
                                             color = MaterialTheme.colorScheme.primary
                                         )

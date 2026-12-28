@@ -24,10 +24,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -47,6 +47,9 @@ import com.arpc.shop.core.database.IngredientStoreUrlEntity
 import com.arpc.shop.core.database.StoreEntity
 import com.arpc.shop.core.database.UnitConversionEntity
 import com.arpc.shop.core.price.isAutomatable
+import com.arpc.shop.core.ui.formatMoney
+import com.arpc.shop.core.ui.formatPackage
+import com.arpc.shop.core.ui.formatUnitPrice
 import com.arpc.shop.features.recetario.form.COMMON_UNITS
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -179,7 +182,7 @@ fun IngredientUrlsDialog(
                                                     }
                                                 }
                                                 Text(
-                                                    text = "Paquete: ${urlItem.packageQuantity} ${urlItem.packageUnit}",
+                                                    text = "Paquete: " + formatPackage(urlItem.packageQuantity, urlItem.packageUnit),
                                                     style = MaterialTheme.typography.bodySmall
                                                 )
 
@@ -193,13 +196,13 @@ fun IngredientUrlsDialog(
 
                                                 if (urlItem.lastPrice != null) {
                                                     Text(
-                                                        text = "Precio: ${urlItem.lastPrice} ${urlItem.currency}",
+                                                        text = "Precio: " + formatMoney(urlItem.lastPrice),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.primary
                                                     )
                                                     Text(
                                                         text = if (unitPrice != null) {
-                                                            "Precio/unidad: %.4f %s/%s".format(unitPrice, urlItem.currency, canonicalUnit)
+                                                            "Precio/unidad: " + formatUnitPrice(unitPrice, canonicalUnit)
                                                         } else {
                                                             "No comparable: revisa el tamaño del paquete"
                                                         },
