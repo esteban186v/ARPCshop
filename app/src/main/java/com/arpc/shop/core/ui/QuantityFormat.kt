@@ -36,15 +36,11 @@ fun scaleUnit(value: Double, unit: String): Pair<Double, String> {
  * Unidad ausente → "(sin unidad)". Dato ausente → "—".
  */
 fun fmtQty(value: Double?, unit: String?): String {
-    if (value == null || !value.isFinite() || value < 0.0) return DASH
+    if (value == null || !value.isFinite()) return DASH
     val u = normalizeUnit(unit)
-    val lower = u.lowercase()
-    val isCount = lower in UNIT_FAMILY
+    val isCount = u.lowercase() in UNIT_FAMILY
     val (scaled, label) = scaleUnit(value, u)
-
-    val pattern = if (isCount) df(0, 1) else df(0, 2)
-    val number = pattern.format(scaled)
-
+    val number = (if (isCount) df(0, 1) else df(0, 2)).format(scaled)
     val displayUnit = if (label.isEmpty()) "(sin unidad)" else label
     return number + UNIT_GAP + displayUnit
 }
@@ -59,15 +55,16 @@ fun fmtQtyText(quantity: String?, unit: String?): String {
 fun fmtUnitPrice(value: Double?, canonicalUnit: String?): String {
     if (value == null || !value.isFinite() || value <= 0.0) return DASH
     val u = normalizeUnit(canonicalUnit)
-    val n = df(4, 5).format(value)
-    val displayUnit = if (u.isEmpty()) "unidad desconocida" else u
-    return n + UNIT_GAP + "€/" + displayUnit
+    val n = df(4, 4).format(value)
+    return if (u.isEmpty()) n + UNIT_GAP + "€ (sin unidad de referencia)"
+    else n + UNIT_GAP + "€/" + u
 }
 
 /** Dinero: 1,49 € */
-fun fmtMoney(value: Double?): String {
+fun fmtMoney(value: Double?, currency: String = "EUR"): String {
     if (value == null || !value.isFinite()) return DASH
-    return df(2, 2).format(value) + UNIT_GAP + "€"
+    val symbol = if (currency.equals("EUR", ignoreCase = true)) "€" else currency.uppercase()
+    return df(2, 2).format(value) + UNIT_GAP + symbol
 }
 
 /** Tamaño de paquete: idéntico a fmtQty, nombre explícito para la UI. */

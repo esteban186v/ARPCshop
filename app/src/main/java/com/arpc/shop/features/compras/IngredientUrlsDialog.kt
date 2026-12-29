@@ -47,9 +47,9 @@ import com.arpc.shop.core.database.IngredientStoreUrlEntity
 import com.arpc.shop.core.database.StoreEntity
 import com.arpc.shop.core.database.UnitConversionEntity
 import com.arpc.shop.core.price.isAutomatable
-import com.arpc.shop.core.ui.formatMoney
-import com.arpc.shop.core.ui.formatPackage
-import com.arpc.shop.core.ui.formatUnitPrice
+import com.arpc.shop.core.ui.fmtMoney
+import com.arpc.shop.core.ui.fmtPack
+import com.arpc.shop.core.ui.fmtUnitPrice
 import com.arpc.shop.features.recetario.form.COMMON_UNITS
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -182,7 +182,7 @@ fun IngredientUrlsDialog(
                                                     }
                                                 }
                                                 Text(
-                                                    text = "Paquete: " + formatPackage(urlItem.packageQuantity, urlItem.packageUnit),
+                                                    text = "Paquete: " + fmtPack(urlItem.packageQuantity, urlItem.packageUnit),
                                                     style = MaterialTheme.typography.bodySmall
                                                 )
 
@@ -196,13 +196,13 @@ fun IngredientUrlsDialog(
 
                                                 if (urlItem.lastPrice != null) {
                                                     Text(
-                                                        text = "Precio: " + formatMoney(urlItem.lastPrice),
+                                                        text = "Precio: " + fmtMoney(urlItem.lastPrice),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.primary
                                                     )
                                                     Text(
                                                         text = if (unitPrice != null) {
-                                                            "Precio/unidad: " + formatUnitPrice(unitPrice, canonicalUnit)
+                                                            "Precio/unidad: " + fmtUnitPrice(unitPrice, canonicalUnit)
                                                         } else {
                                                             "No comparable: revisa el tamaño del paquete"
                                                         },

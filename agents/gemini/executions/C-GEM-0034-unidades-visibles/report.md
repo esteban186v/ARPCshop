@@ -1,8 +1,8 @@
-# Ejecución C-GEM-0034-unidades-visibles — report
+# Ejecución C-GEM-0034-unidades-visibles y C-GEM-0034-R1 — report
 
 | Campo | Valor |
 |---|---|
-| Contrato | C-GEM-0034-unidades-visibles |
+| Contrato | C-GEM-0034-unidades-visibles / C-GEM-0034-R1 |
 | Agente | Gemini (Android Studio) |
 | Fecha | 2026-12-29 |
 | Rama | feat/spec-006-unidades |
@@ -28,7 +28,7 @@ Se realizó el barrido de todas las pantallas de Compras corrigiendo cada punto 
   - *Después*: `ConflictQuantityRow` → `"Cantidad original: " + fmtQtyText(item.quantity, item.unit)` (preservando la unidad real original sin conversión silenciosa).
 - **Precios Registrados por Tienda**:
   - *Antes*: `"%.2f %s".format(price.price, price.currency)`.
-  - *Después*: `fmtMoney(price.price)` (ej: `"1,49\u00A0€"` con coma decimal en formato español).
+  - *Después*: `fmtMoney(price.price, price.currency)` (ej: `"1,49\u00A0€"` con coma decimal en formato español).
 
 ### B. `InventoryScreen.kt` (Control de Inventario)
 - **Stock Restante**:
@@ -42,7 +42,7 @@ Se realizó el barrido de todas las pantallas de Compras corrigiendo cada punto 
   - *Después*: `"⚠️ Stock bajo (mínimo: " + fmtQty(item.minThreshold, item.unit) + ")"`.
 - **Historial de Ajustes**:
   - *Antes*: `"Último ajuste: ${item.history.last().origin} (${item.history.last().amount} ${item.unit}...)"`.
-  - *Después*: `"Último ajuste: ... (" + fmtQty(item.history.last().amount, item.unit) + "...)"`.
+  - *Después*: `"Último ajuste: ... (" + fmtQty(item.history.last().amount, item.unit) + "...)"` (permite valores negativos conservando signo y unidad).
 - **Botón de Prellenado de Necesidad Mensual**:
   - *Antes*: `"Usar necesidad del mes como mínimo (${item.monthlyNeeded} ${item.unit})"`.
   - *Después*: `"Usar necesidad del mes como mínimo (" + fmtQty(item.monthlyNeeded, item.unit) + ")"`.
@@ -53,27 +53,24 @@ Se realizó el barrido de todas las pantallas de Compras corrigiendo cada punto 
   - *Después*: `"Paquete: " + fmtPack(urlItem.packageQuantity, urlItem.packageUnit)`.
 - **Precio Total**:
   - *Antes*: `"Precio: ${urlItem.lastPrice} ${urlItem.currency}"`.
-  - *Después*: `"Precio: " + fmtMoney(urlItem.lastPrice)`.
+  - *Después*: `"Precio: " + fmtMoney(urlItem.lastPrice, urlItem.currency)`.
 - **Precio por Unidad**:
   - *Antes*: `"Precio/unidad: %.4f %s/%s".format(unitPrice, currency, canonicalUnit)`.
-  - *Después*: `"Precio/unidad: " + fmtUnitPrice(unitPrice, canonicalUnit)` (ej: `"0,0020\u00A0€/g"` o `"0,0020\u00A0€/unidad desconocida"` si la unidad es nula).
+  - *Después*: `"Precio/unidad: " + fmtUnitPrice(unitPrice, canonicalUnit)` (ej: `"0,0020\u00A0€/g"` o `"0,0020\u00A0€ (sin unidad de referencia)"` si la unidad es nula/vacía).
 
 ---
 
-## 2. Qué se hizo
-- **Componentes Creados**:
-  - `core/ui/QuantityFormat.kt`: Funciones puras `fmtQty`, `fmtQtyText`, `fmtUnitPrice`, `fmtMoney`, `fmtPack` y `scaleUnit`.
-  - `features/compras/ShoppingQuantityViews.kt`: Composables `QuantitySummaryRow`, `ConflictQuantityRow` y `UnitPriceLabel`.
-  - `QuantityFormatTest.kt`: 14 tests unitarios dedicados a probar las reglas de formateo y escalado.
-- **Formateo Irrompible**: Todos los números y sus unidades/monedas quedan unidos mediante el espacio de no separación `U+00A0` (`\u00A0`), impidiendo saltos de línea entre el número y la unidad.
-- **Internacionalización**: Coma decimal en formato español (`es-ES`). Escalado automático de `g`→`kg` y `ml`→`l` cuando la cantidad es `>= 1000.0`.
-- **Manejo de Casos Ausentes**: Unidad ausente o vacía produce `"(sin unidad)"` (o `"unidad desconocida"` en precios por unidad); valor `null`/`NaN`/infinito/negativo produce `"—"`. Nunca se renderiza un número desnudo.
+## 2. Qué se hizo en el Parche C-GEM-0034-R1
+- **Eliminación de guarda de signo negativo en `fmtQty`**: Se eliminó la validación `value < 0.0` para permitir la correcta representación con signo y unidad de valores negativos (ej: `-200\u00A0g` o `-1,2\u00A0kg` en consumos de stock).
+- **Texto explicativo en `fmtUnitPrice`**: Si la unidad canónica es nula o vacía, `fmtUnitPrice` devuelve `n + "\u00A0€ (sin unidad de referencia)"` en lugar de una unidad genérica engañosa.
+- **Soporte de Moneda en `fmtMoney`**: Añadido parámetro opcional `currency: String = "EUR"` a `fmtMoney(value, currency)`.
+- **Nuevas Pruebas Unitarias**: Añadidas 2 pruebas unitarias en `QuantityFormatTest.kt` (`fmtQty_negativeAmountKeepsSignAndUnit` y `fmtUnitPrice_unknownUnitIsNotRenderedAsUnitName`) alcanzando un total de **117 tests pasando**.
 
 ---
 
 ## 3. Decisiones tomadas
-- **Organización de Composables Reutilizables**: Se creó `ShoppingQuantityViews.kt` en `features/compras/` para alojar los composables de interfaz gráfica (`QuantitySummaryRow`, `ConflictQuantityRow`, `UnitPriceLabel`), manteniendo la lógica pura de formato aislada en `core/ui/QuantityFormat.kt`.
-- **Cero Cambios de Lógica**: No se alteraron ViewModels, repositorios, DAOs ni reglas de cálculo o validación.
+- **Organización de Composables Reutilizables**: Se mantuvo `ShoppingQuantityViews.kt` en `features/compras/` para los composables de UI (`QuantitySummaryRow`, `ConflictQuantityRow`, `UnitPriceLabel`), manteniendo aisladas las funciones puras en `core/ui/QuantityFormat.kt`.
+- **Respeto a Alias de Compatibilidad**: Se conservaron las funciones alias (`formatQuantity`, `formatLegacyQuantity`, `formatUnitPrice`, `formatMoney`, `formatPackage`) delegando a las funciones cortas de producción (`fmtQty`, `fmtQtyText`, etc.) garantizando 100% de compatibilidad.
 
 ---
 
@@ -94,7 +91,7 @@ Ninguno.
 - AC-6: Unidad nula/vacía → `"(sin unidad)"` (Verificado en `QuantityFormatTest.kt`).
 - AC-7: Valor nulo/NaN → `"—"` (Verificado en `QuantityFormatTest.kt`).
 - AC-8: `fmtUnitPrice(0.002, "g") == "0,0020 €/g"` (Verificado en `QuantityFormatTest.kt`).
-- AC-9: `fmtUnitPrice` sin unidad → `"0,0020 €/unidad desconocida"` (Verificado en `QuantityFormatTest.kt`).
+- AC-9: `fmtUnitPrice` sin unidad → `"0,0020 € (sin unidad de referencia)"` (Verificado en `QuantityFormatTest.kt`).
 - AC-10: `fmtPack(1.0, "kg") == "1 kg"` (Verificado en `QuantityFormatTest.kt`).
 - AC-11: Separador decimal es coma `,` (Verificado en `QuantityFormatTest.kt`).
 - AC-12: `NaN` → `"—"` y cero conserva unidad `"0 g"` (Verificado en `QuantityFormatTest.kt`).
@@ -102,5 +99,5 @@ Ninguno.
 - AC-14: Los tests invocan las funciones de producción directamente (Verificado en `QuantityFormatTest.kt`).
 - AC-15: Barrido completo en Compras confirma que no queda ningún número sin unidad (Verificado con `Select-String`).
 - AC-16: `assembleDebug` compila sin warnings propios (Verificado en `logs/assembleDebug.log`).
-- AC-17: `testDebugUnitTest` pasa con 115 tests unitarios totales (Verificado en `logs/testDebugUnitTest.log`).
+- AC-17: `testDebugUnitTest` pasa con 117 tests unitarios totales (Verificado en `logs/testDebugUnitTest.log`).
 - AC-18: Ningún cálculo ni regla de negocio cambió.

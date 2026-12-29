@@ -38,7 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.arpc.shop.core.ui.formatQuantity
+import com.arpc.shop.core.ui.fmtQty
 
 data class StockItem(
     val id: String,
@@ -160,18 +160,18 @@ fun InventoryScreen(
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = "Stock restante: " + formatQuantity(item.currentStock, item.unit),
+                                            text = "Stock restante: " + fmtQty(item.currentStock, item.unit),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Text(
-                                            text = "Mínimo deseado: " + formatQuantity(item.minThreshold, item.unit),
+                                            text = "Mínimo deseado: " + fmtQty(item.minThreshold, item.unit),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         if (isLowStock) {
                                             Text(
-                                                text = "⚠️ Stock bajo (mínimo: " + formatQuantity(item.minThreshold, item.unit) + ")",
+                                                text = "⚠️ Stock bajo (mínimo: " + fmtQty(item.minThreshold, item.unit) + ")",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.error
                                             )
@@ -195,7 +195,7 @@ fun InventoryScreen(
                                 if (item.history.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        text = "Último ajuste: ${item.history.last().origin} (" + formatQuantity(item.history.last().amount, item.unit) + " el ${item.history.last().date})",
+                                        text = "Último ajuste: ${item.history.last().origin} (" + fmtQty(item.history.last().amount, item.unit) + " el ${item.history.last().date})",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -231,7 +231,7 @@ fun InventoryScreen(
                         onClick = { minInput = item.monthlyNeeded.toString() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Usar necesidad del mes como mínimo (" + formatQuantity(item.monthlyNeeded, item.unit) + ")")
+                        Text("Usar necesidad del mes como mínimo (" + fmtQty(item.monthlyNeeded, item.unit) + ")")
                     }
                 }
             },

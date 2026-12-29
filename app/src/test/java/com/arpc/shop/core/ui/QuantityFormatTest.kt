@@ -1,6 +1,7 @@
 package com.arpc.shop.core.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,8 +41,8 @@ class QuantityFormatTest {
     }
 
     @Test fun ac9_unitPriceWithoutUnitOutputsUnidadDesconocida() {
-        assertEquals("0,0020" + UNIT_GAP + "€/unidad desconocida", fmtUnitPrice(0.002, null))
-        assertEquals("0,0020" + UNIT_GAP + "€/unidad desconocida", fmtUnitPrice(0.002, ""))
+        assertEquals("0,0020" + UNIT_GAP + "€ (sin unidad de referencia)", fmtUnitPrice(0.002, null))
+        assertEquals("0,0020" + UNIT_GAP + "€ (sin unidad de referencia)", fmtUnitPrice(0.002, ""))
     }
 
     @Test fun ac10_formatPackageIdenticalToFormatQuantity() {
@@ -67,6 +68,18 @@ class QuantityFormatTest {
 
     @Test fun moneyUsesSpanishFormat() {
         assertEquals("1,49" + UNIT_GAP + "€", fmtMoney(1.49))
+        assertEquals("1,49" + UNIT_GAP + "USD", fmtMoney(1.49, "USD"))
         assertEquals("—", fmtMoney(null))
+    }
+
+    @Test fun fmtQty_negativeAmountKeepsSignAndUnit() {
+        assertEquals("-200" + UNIT_GAP + "g", fmtQty(-200.0, "g"))
+        assertEquals("-1,2" + UNIT_GAP + "kg", fmtQty(-1200.0, "g"))
+    }
+
+    @Test fun fmtUnitPrice_unknownUnitIsNotRenderedAsUnitName() {
+        val out = fmtUnitPrice(0.002, null)
+        assertTrue(out.contains("(sin unidad de referencia)"))
+        assertFalse(out.contains("€/unidad"))
     }
 }
