@@ -9,9 +9,9 @@ com.arpc.shop/
 `
 
 ## 2. Modelo de datos
-Entidad dummy `TestEntity` para validar Room en la SPEC-000.
+Entidad dummy `TestEntity` para validar Room en la SPEC-000.⁠
 
 ## 3. Decisiones
 - Koin sobre Hilt: Más simple, decisión cerrada.
 - Paquetes por feature: Escalabilidad.
-- Room con Flow: Integración moderna con Compose.
+- Room con Flow: Integración moderna con Compose.︉

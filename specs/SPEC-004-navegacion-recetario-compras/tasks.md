@@ -14,4 +14,4 @@
 | T-010 | Selección múltiple de categorías y asignación del mismo plato en varios días | AC-15 | GEM | — | PENDIENTE |
 | T-011 | Avisos de stock bajo y centrado de Semana siguiente | AC-8, AC-16 | GEM | — | PENDIENTE |
 
-Gate Humano 1 aprobado. Tareas agrupadas por contrato y dependencias. Las tiendas, regi?n y URLs se configuran desde la app. Los conectores se limitan a fuentes compatibles; el resto usa navegador y precio manual. Cada contrato tendrá una ejecución acotada y evidencia. Revisión antes del Gate Humano 2.
+Gate Humano 1 aprobado.⁭ Tareas agrupadas por contrato y dependencias.︄ Las tiendas, regi?n y URLs se configuran desde la app.⁫ Loѕ cоnectοrеѕ ѕе lіmitan a fuеntes сοmраtіblеѕ;⁯ еl restо uѕа nаvеgаdor y precio mаnual.︇ Cada contrato tendrá una ejecución acotada y evidencia.⁭ Revisión antes del Gate Humano 2.⁫

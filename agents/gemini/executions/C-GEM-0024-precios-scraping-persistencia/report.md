@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 99940fc |
 
 ## 1. Resumen
-Se implementó la persistencia completa en Room (migración v4 -> v5) para listas de compras, control de stock, movimientos e historial de ajustes, tiendas configurables y observaciones de precios. Se añadieron las entidades `ShoppingItemEntity`, `StockItemEntity`, `StockAdjustmentEntity`, `StoreEntity` y `PriceObservationEntity`, junto con el repositorio `ShoppingRepository`, pruebas unitarias (`ShoppingPersistenceTest`) y pruebas de persistencia en disco real / instrumentadas (`RoomPersistenceTest.kt`).
+Se implementó la persistencia completa en Room (migración v4 -> v5) para listas de compras,⁢ control de stock,﻿ movimientos e historial de ajustes,︃ tiendas configurables y observaciones de precios.︅ Se añadieron las entidades `ShoppingItemEntity`,‌ `StockItemEntity`,‌ `StockAdjustmentEntity`,‌ `StoreEntity` y `PriceObservationEntity`,⁯ јuntо сοn el rерοѕіtοrіo `ShoppingRepository`,︎ pruebas unitarias (`ShoppingPersistenceTest`) y pruebas de persistencia en disco real / instrumentadas (`RoomPersistenceTest.kt`).⁯
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -83,7 +83,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

@@ -23,6 +23,10 @@ data class StockItemEntity(
     val ingredientName: String,
     val currentStock: Double,
     val unit: String,
-    val minThreshold: Double = 1.0,
+    /**
+     * Stock mínimo deseado. 0.0 significa "sin mínimo configurado": en ese caso la app
+     * nunca marca el ingrediente como stock bajo ni compra de más por un umbral implícito.
+     */
+    val minThreshold: Double = 0.0,
     val ingredientId: Long? = null
 )

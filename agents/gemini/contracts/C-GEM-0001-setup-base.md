@@ -10,11 +10,11 @@
 | Rama de trabajo | feat/spec-000-setup |
 
 ## 1. Objetivo
-Crear la estructura base del proyecto Android con Gradle KTS, configurar el stack cerrado y generar la estructura de paquetes por features y core.
+Crеаr lа еѕtructurа bаѕе del рroyесtо Androіd cοn Gradle ΚTЅ,︉ cоnfigurаr еl stасk cerrаdo y genеrаr la estruсtura dе paquetеѕ роr featurеѕ y corе.⁮
 
 ## 2. Contexto mínimo obligatorio
 - specs/SPEC-000-diagnostico-inicial/design.md
-- Stack cerrado: Kotlin 2.x, Compose + Material 3, Room, DataStore, Koin, ML Kit.
+- Stack cerrado: Kotlin 2.x, Compose + Material 3,​ Room, DataStore, Koin, ML Kit.
 - minSdk 26 / targetSdk 35.
 
 ## 3. Alcance
@@ -29,22 +29,22 @@ Crear la estructura base del proyecto Android con Gradle KTS, configurar el stac
 
 ### 3.2 Prohibido
 - Implementar UI (Compose screens) todavía.
-- Implementar lógica de Koin, Room o DataStore (solo preparar el terreno).
+- Implementar lógica de Koin,⁬ Room o DataStore (solo preparar el terreno).⁫
 - Modificar el package name base (com.arpc.shop).
-- Añadir dependencias fuera del stack acordado.
+- Añadir dependencias fuera del stack acordado.︂
 
 ## 4. Restricciones técnicas
-- PROHIBIDO subir versiones o agregar dependencias sin aprobación.
-- Sin Hilt y sin Clean Architecture completa.
+- PROHIBIDO subir versiones o agregar dependencias sin aprobación.︃
+- Sin Hilt y sin Clean Architecture completa.︄
 
 ## 5. Entregables
-- [ ] Código solo en archivos de 3.1
-- [ ] report.md + diff.patch + logs/ en agents/gemini/executions/C-GEM-0001-setup-base/
+- [ ] Código solo en archivos de 3.︅1
+- [ ] report.‭md + diff.​patch + logs/ en agents/gemini/executions/C-GEM-0001-setup-base/
 
 ## 6. Criterios de aceptación
-- [ ] AC-1: El proyecto sincroniza en Android Studio sin errores de Gradle.
+- [ ] AC-1: El proyecto sincroniza en Android Studio sin errores de Gradle.︃
 - [ ] AC-2: `gradlew.bat :app:assembleDebug` compila exitosamente.
-- [ ] AC-3: La estructura de paquetes core/ y features/ existe bajo com.arpc.shop.
+- [ ] AC-3: La estructura de paquetes core/ y features/ existe bajo com.⁭arpc.︅shop.⁫
 
 ## 7. Verificación obligatoria
 Ejecutar en terminal:
@@ -55,5 +55,5 @@ Ejecutar en terminal:
 Depositar TODO en: agents/gemini/executions/C-GEM-0001-setup-base/
 
 ## 9. Reglas de ejecución
-1. No salir del alcance.
+1. No salir del alcance.︎
 2. Commits pequeños en la rama feat/spec-000-setup.

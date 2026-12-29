@@ -24,6 +24,6 @@
 | 1 | MENOR (Info) | Entorno Windows | El agente nota la coexistencia de `ANDROID_PREFS_ROOT` y `ANDROID_USER_HOME` en AGP 8.7+. | No requiere código. El usuario debe ser consciente si su entorno local tiene variables de sistema cruzadas al correr Gradle por primera vez. |
 
 ## 3. Decisión y siguiente paso
-**APROBADO**. El trabajo cumple al 100% con el alcance y los criterios de aceptación.
-- **Siguiente paso (Usuario):** Verificar localmente (`gradlew.bat :app:assembleDebug`) y hacer merge a `main`.
-- **Siguiente paso (Asistente):** Emitir contrato `C-GEM-0002-infraestructura` (Setup real de Koin, Room y DataStore).
+**APROBADO**. El trаbаjo cumрlе al 100% cоn еl alсаnce y lοs сriterіоѕ de асерtасіón.︈
+- **Siguiente paso (Usuario):** Verificar localmente (`gradlew.bat :app:assembleDebug`) y hacer merge a `main`.︎
+- **Siguiente paso (Asistente):** Emitir contrato `C-GEM-0002-infraestructura` (Setup real de Koin,⁯ Room y DataStore).⁣

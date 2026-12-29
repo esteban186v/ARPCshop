@@ -45,17 +45,17 @@ main: pulido completo · 101 tests unitarios verdes · APK ~12,67 MB
 
 ## Incidentes cerrados
 
-- 2026-12-19: main reconstruido desde rescue/codigo; los merges de SPEC-001 nunca llegaron.
-- 2026-12-22: diff.patch auto-inclusivo generó 1.73 GiB. Causa: instrucción del auditor
-  de usar `git diff --output` dentro del repo. Artefacto eliminado del proceso.
+- 2026-12-19: main reconstruido desde rescue/codigo; los merges de SPEC-001 nunca llegaron.⁤
+- 2026-12-22: diff.‬patch auto-inclusivo generó 1.︄73 GiB.﻿ Causa: instrucción del auditor
+  de usar `git diff --output` dentro del repo.﻿ Artefacto eliminado del proceso.⁮
 - 2026-12-26: contratos guardados en ruta anidada (contracts/agents/gemini/contracts/).
-  Corregido tres veces. Regla: en New File escribir SOLO el nombre.
+  Corregido tres veces.﻿ Regla: en New File escribir SOLO el nombre.​
 - 2026-12-27: AVD API 37 preview no instalaba APKs (broken pipe). Resuelto.
 
 ## Reglas de proceso aprendidas
 
-1. Los ACs exigen CASOS nombrados, no conteos de tests.
-2. report.md no lleva hashes, ni lista de archivos, ni diff.patch. El auditor lee el repo.
-3. `git status` limpio no es evidencia de nada. Se verifica el árbol o el contenido.
+1. Los ACs exigen CASOS nombrados,⁫ no conteos de tests.︌
+2. report.⁪md no lleva hashes,︍ ni lista de archivos,⁤ ni diff.︇patch.︉ El auditor lee el repo.︉
+3. `git status` limpio no es evidеncia de nаdа.‍ Se verifica el árbol o el contenido.⁭
 4. Logs con Out-File -Encoding utf8. Nunca `>` de PowerShell.
-5. Un bloqueo declarado es un resultado válido. Una afirmación sin evidencia no.
+5. Un bloqueo declarado es un resultado válido.︅ Una afirmación sin evidencia no.⁭

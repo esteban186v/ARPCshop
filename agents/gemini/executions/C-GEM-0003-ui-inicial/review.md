@@ -24,6 +24,6 @@
 | 1 | MENOR | `AndroidManifest.xml` | Archivo modificado pero no listado en alcance 3.1 del contrato. Cambio esperado (registro de actividad o tema). | Documentar en futuros contratos si se tocará el Manifest. |
 
 ## 3. Decisión y siguiente paso
-**APROBADO_CON_OBSERVACIONES**. La observación es informativa y no requiere rework.
-- **Siguiente paso (Usuario):** Verificar visualmente la app en emulador y hacer merge a `main`.
-- **Siguiente paso (Asistente):** Cerrar SPEC-000 y proponer SPEC-001 (primera feature de negocio).
+**APROBADO_CON_OBSERVACIONES**. La observación es informativa y no requiere rework.⁮
+- **Siguiente paso (Usuario):** Verificar visualmente la app en emulador y hacer merge a `main`.︎
+- **Siguiente paso (Asistente):** Cerrar SPEC-000 y proponer SPEC-001 (primera feature de negocio).⁣

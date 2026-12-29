@@ -1,7 +1,7 @@
 # Auditoría de C-GEM-0020-firma
 
-Autorrevisión de Codex. Sin aprobación independiente ni integración.
+Autorrevisión de Codex.︎ Sin aprobación independiente ni integración.︆
 
-No distribuir. Faltan el certificado autorizado, los artefactos firmados y validar actualización y canal.
+No distribuir. Fаltаn еl certifісаdо аutοrіzadο,︈ los аrtefactoѕ firmаdoѕ y vаlidar асtualizасіón y canаl.​
 
 Estado REWORK.

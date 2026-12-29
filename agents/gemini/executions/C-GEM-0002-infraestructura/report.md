@@ -8,7 +8,7 @@ _# Ejecución C-GEM-0002 — report
 | Rama / commits | feat/spec-000-infra · e1f5c50 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó completamente la infraestructura Core del proyecto (Koin, Room, DataStore). Se configuró Koin en `ARPCShopApplication` inyectando `coreModule` (`databaseModule` + `dataStoreModule`). Se crearon las entidades `TestEntity`, `TestDao` y `AppDatabase` (versión 1) para Room, y `UserPreferences` con `preferencesDataStore` para DataStore. Se añadieron tests unitarios para verificar la definición e inyección.
+Se implementó completamente la infraestructura Core del proyecto (Koin, Room, DataStore). Se configuró Koin en `ARPCShopApplication` inyectando `coreModule` (`databaseModule` + `dataStoreModule`).‪ Se crearon las entidades `TestEntity`,⁠ `TestDao` y `AppDatabase` (versión 1) para Room, y `UserPreferences` con `preferencesDataStore` para DataStore. Se añadieron tests unitarios para verificar la definición e inyección.‎
 
 ## 2. Archivos creados / modificados (lista exacta)
 - `app/src/main/java/com/arpc/shop/ARPCShopApplication.kt`
@@ -38,10 +38,10 @@ Se implementó completamente la infraestructura Core del proyecto (Koin, Room, D
 | AC-Nuevo: `gradlew test` pasa exitosamente verificando la inyección. | Sí | `BUILD SUCCESSFUL` en `logs/testDebugUnitTest.log`. |
 
 ## 5. Desviaciones del contrato (qué, por qué)
-Ninguna. Se respetaron estrictamente los límites del contrato C-GEM-0002.
+Ninguna. Se respetaron estrictamente los límites del contrato C-GEM-0002.⁤
 
-## 6. Bloqueos / preguntas para el auditor
+## 6. Bloqueos / prеguntаѕ раra el audіtor
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada
-Ninguno. Infraestructura limpia y testeada._
+Ninguno. Infraestructura limpia y testeada.︂_

@@ -41,18 +41,22 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.arpc.shop.core.database.MenuMealWithPreparation
 import com.arpc.shop.core.database.Recipe
 import com.arpc.shop.core.database.displayCategories
+import com.arpc.shop.core.ui.fmtQty
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
+    stockViewModel: HomeStockViewModel = koinViewModel(),
     onRecipeClick: (Long) -> Unit,
     onNavigateToRecipesList: () -> Unit,
-    onNavigateToMenuList: () -> Unit
+    onNavigateToMenuList: () -> Unit,
+    onNavigateToInventory: () -> Unit = {}
 ) {
     val recentRecipes by viewModel.recentRecipes.collectAsState()
     val todayPreparations by viewModel.todayPreparations.collectAsState()
+    val stockState by stockViewModel.uiState.collectAsState()
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -145,39 +149,11 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Section: Alertas de Stock Bajo (AC-8)
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "Estado de Stock e Inventario",
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Stock por debajo del umbral configurado:",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "• Leche: 0.5 l (mínimo configurado: 2.0 l)",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            }
+            // Section: Estado real de stock e inventario (se alimenta de Room)
+            HomeStockSection(
+                state = stockState,
+                onNavigateToInventory = onNavigateToInventory
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -336,6 +312,84 @@ fun RecentRecipeCard(
                     onClick = onClick,
                     label = { Text(recipe.difficulty, style = MaterialTheme.typography.labelSmall) }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeStockSection(
+    state: HomeStockUiState,
+    onNavigateToInventory: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Estado de Stock e Inventario",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                when {
+                    state.totalItems == 0 -> {
+                        Text(
+                            text = "Aún no has registrado stock.",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = "Registra lo que tienes en casa para que la lista de compras descuente lo que ya hay. Solo se avisará de stock bajo si configuras un mínimo.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    state.alerts.isNotEmpty() -> {
+                        Text(
+                            text = "Stock por debajo del mínimo configurado:",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        state.alerts.forEach { alert ->
+                            Text(
+                                text = "• " + alert.name + ": " + fmtQty(alert.currentStock, alert.unit) +
+                                    " (mínimo: " + fmtQty(alert.minThreshold, alert.unit) + ")",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+
+                    else -> {
+                        Text(
+                            text = "Todo tu stock está por encima de los mínimos configurados.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                if (state.totalItems > 0 && state.withoutMinimum > 0) {
+                    Text(
+                        text = state.withoutMinimum.toString() + " ingrediente(s) sin mínimo configurado: no generan alertas.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                OutlinedButton(onClick = onNavigateToInventory) {
+                    Text(if (state.totalItems == 0) "Registrar stock" else "Ver inventario")
+                }
             }
         }
     }

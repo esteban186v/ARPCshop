@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · a8ac5f2 |
 
 ## 1. Resumen
-Se verificó e integró el flujo de confirmación diaria de preparaciones en `HomeScreen` y `HomeViewModel`. Al abrir la app durante el día, el usuario puede confirmar individual e idempotentemente cuáles comidas preparó sin duplicar registros ni descontar stock automáticamente al no confirmar.
+Se verificó e integró el flujo de confirmación diaria de preparaciones en `HomeScreen` y `HomeViewModel`.︈ Al abrir la app durante el día,‭ el usuario puede confirmar individual e idempotentemente cuáles comidas preparó sin duplicar registros ni descontar stock automáticamente al no confirmar.⁮
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -41,7 +41,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

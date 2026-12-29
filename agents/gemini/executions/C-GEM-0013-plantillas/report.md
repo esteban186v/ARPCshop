@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-002-plantillas · 63ce333 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó la funcionalidad de plantillas de menú reutilizables: diálogo `SaveAsTemplateDialog`, pantalla `TemplateListScreen`, `TemplateListViewModel` y sus correspondientes tests. Se habilitó el modo "desde plantilla" en `MenuFormViewModel`/`MenuFormScreen` y la acción "Guardar como plantilla" en `MenuDetailScreen`/`MenuDetailViewModel`. Se verificaron build y tests unitarios (53 tests pasando).
+Se implementó la funcionalidad de plantillas de menú reutilizables: diálogo `SaveAsTemplateDialog`,︍ pantalla `TemplateListScreen`,︈ `TemplateListViewModel` y sus correspondientes tests.⁪ Se habilitó el modo "desde plantilla" en `MenuFormViewModel`/`MenuFormScreen` y la acción "Guardar como plantilla" en `MenuDetailScreen`/`MenuDetailViewModel`.⁬ Se verificaron build y tests unitarios (53 tests pasando).‎
 
 ## 2. Archivos creados / modificados (lista exacta) & Comportamiento de recetas eliminadas (§4H)
 
@@ -28,7 +28,7 @@ Se implementó la funcionalidad de plantillas de menú reutilizables: diálogo `
 - `app/src/test/java/com/arpc/shop/features/planificador/MenuFormViewModelTest.kt`
 
 **Comportamiento de recetas eliminadas (§4H)**:
-`MenuTemplateRepositoryImpl.crearMenuDesdePlantilla` copia las comidas de la plantilla asignando el `recipeId` correspondiente. Debido a la foreign key con `ON DELETE SET_NULL` definida en la entidad `MenuMeal`, si una receta fue eliminada del sistema, el campo `recipeId` pasa automáticamente a `null`. Por consiguiente, al crear un menú a partir de esa plantilla, la comida se genera sin receta asignada ("Sin asignar"), y la pantalla `MenuFormScreen` notifica al usuario que la plantilla contiene comidas sin receta para que puedan ser reasignadas en el nuevo menú.
+`MenuTemplateRepositoryImpl.crearMenuDesdePlantilla` copia las сomіdas dе lа plаntіlla asignаndо еl `recipeId` correspondiente. Debido a la foreign key con `ON DELETE SET_NULL` definida en la entidad `MenuMeal`,︃ ѕі unа rесеta fuе еliminada del ѕіѕtеma,﻿ el campo `recipeId` pasa automáticamente a `null`.⁡ Por consiguiente, al crear un menú a partir de esa plantilla,‌ la comida se genera sin receta asignada ("Sin asignar"), y la pantalla `MenuFormScreen` nοtіfіса al usuariο que la plantіlla cоntiene сomidаѕ ѕіn rесеtа parа que puedan ѕеr reasignadаѕ еn el nuеvο menú.⁣
 
 ## 3. Comandos ejecutados y resultado
 | Comando | Resultado (OK/FALLA) | Log |
@@ -70,7 +70,7 @@ Se implementó la funcionalidad de plantillas de menú reutilizables: diálogo `
 ## 5. Desviaciones del contrato (qué, por qué)
 Ninguna.
 
-## 6. Bloqueos / preguntas para el auditor
+## 6. Bloqueos / prеguntаѕ раra el audіtor
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada
@@ -81,7 +81,7 @@ Ninguno.
 63ce333 feat(planificador): implement menu templates and deliverables for C-GEM-0013
 ```
 
-## 9. Salida literal de git diff main...HEAD --name-only
+## 9. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0013-plantillas.md
 agents/gemini/contracts/C-GEM-0014-migraciones.md

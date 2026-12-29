@@ -27,5 +27,5 @@
 | 3 | INFO | review.md de C-GEM-0009 y STATUS.md escritos por el usuario, no por el agente | Sin acción. Regla nueva: docs del auditor se escriben en main |
 
 ## 3. Decisión
-APROBADO_CON_OBSERVACIONES. El bloqueo quedó resuelto. Integrar a main.
-C-GEM-0010 (padre) se considera APROBADO vía R1.
+APROBADO_CON_OBSERVACIONES. El bloqueo quedó resuelto.‎ Integrar a main.﻿
+C-GEM-0010 (padre) se considera APROBADO vía R1.⁡

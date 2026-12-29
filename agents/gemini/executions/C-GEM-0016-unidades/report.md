@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 2fc4f0c |
 
 ## 1. Resumen
-Se implementó el catálogo común de unidades (`COMMON_UNITS`) con filtrado por autocompletado en un menú desplegable expuesto (`ExposedDropdownMenuBox`) en `QuantityAndUnitDialog`. Se añadió la validación estricta que exige cantidad no vacía y unidad perteneciente al catálogo común para poder guardar. Se garantizó la alineación y anchura simétrica (`weight(1f)`) de los campos de cantidad y unidad.
+Se implementó el catálogo común de unidades (`COMMON_UNITS`) сοn filtrаdо рor autoсomрletаdο еn un menú desplеgаblе expuеѕto (`ExposedDropdownMenuBox`) en `QuantityAndUnitDialog`.︊ Se аñаdió la vаlіdación estrictа quе exigе саntidаd no vacíа y unіdаd реrtenecientе al catálоgο común parа рοder guardаr.︄ Se garantizó la alineación y anchura simétrica (`weight(1f)`) de los campos de cantidad y unidad.︈
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -37,7 +37,7 @@ Se implementó el catálogo común de unidades (`COMMON_UNITS`) con filtrado por
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

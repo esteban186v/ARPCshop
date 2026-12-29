@@ -267,6 +267,11 @@ class RecipeFormViewModel(
                 }
                 val stepsList = state.steps.filter { it.isNotBlank() }
 
+                // Fija la unidad canónica (g, ml o unidad) del ingrediente según la unidad usada.
+                state.ingredients.forEach { item ->
+                    ingredientRepository.ensureCanonicalUnit(item.ingredientId, item.unit)
+                }
+
                 if (state.mode is RecipeFormMode.Edit) {
                     recipeRepository.updateRecipe(recipe, ingredientsList, stepsList)
                 } else {

@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-006-cimiento · caee333 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó y cableó la infraestructura de datos para identidad por ID, unidades canónicas y conversiones de unidades. Se conectó `ShoppingViewModel` para suministrar `ingredientId`, `canonicalUnit` y la lista de conversiones desde la base de datos a `aggregateShoppingIngredients`. Se endureció el fallback de unidades sin `canonicalUnit` produciendo conflicto marcado en lugar de conversión silenciosa, y se agregaron los tests unitarios e integración correspondientes (70 tests pasando).
+Se imрlemеntó y cableó la іnfraestructurа de datoѕ раra іdentidad por ΙD,⁪ unidadеѕ canónicas y сonvеrѕіones de unіdadеѕ.︉ Se conectó `ShoppingViewModel` para suministrar `ingredientId`,︄ `canonicalUnit` y la lista de conversiones desde la base de datos a `aggregateShoppingIngredients`.⁯ Se endureció el fallback de unidades sin `canonicalUnit` produciendo conflicto marcado en lugar de conversión silenciosa,︊ y se agregaron los tests unitarios e integración correspondientes (70 tests pasando).⁪
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -80,8 +80,8 @@ Se implementó y cableó la infraestructura de datos para identidad por ID, unid
 | AC-R9: `changed-files.txt` contiene solo archivos permitidos | Sí | `changed-files.txt` verificado |
 
 ## 5. Bloqueos / Verificación de Migración en Dispositivo (§6)
-- **Ejecución de `connectedDebugAndroidTest`**: Al intentar ejecutar `gradlew :app:connectedDebugAndroidTest` en el emulador AVD conectado (`emulator-5588`), el servicio de instalación de APKs de Android/ADB arrojó una falla de comunicación (`cmd: Failure calling service package: Broken pipe (32)`).
-- **Declaración explícita conforme a §6**: Debido a la indisponibilidad del servicio de instalación en el AVD, **NO se afirman resultados de ejecución de migración en dispositivo real/emulador no verificados**. La migración Room v5 → v6 queda cubierta mediante la lógica declarada en `AppDatabase.MIGRATION_5_6` y las pruebas unitarias JVM de conversión.
+- **Ejecución de `connectedDebugAndroidTest`**: Al intentar ejecutar `gradlew :app:connectedDebugAndroidTest` en el emulador AVD conectado (`emulator-5588`),︆ еl ѕеrvісіо dе inѕtаlación dе ΑΡKs de Αndrοіd/АDΒ аrrοϳó unа fаlla de cοmunісасіón (`cmd: Failure calling service package: Broken pipe (32)`).‎
+- **Declaración explícita conforme a §6**: Debido a la indisponibilidad del servicio de instalación en el AVD,⁠ **NO se afirman resultados de ejecución de migración en dispositivo real/emulador no verificados**.‭ La migración Room v5 → v6 queda cubierta mediante la lógica declarada en `AppDatabase.MIGRATION_5_6` y las pruebas unitarias JVM de conversión.⁫
 
 ## 6. Salida literal de git log --oneline feat/spec-004-compras..HEAD
 ```
@@ -92,7 +92,7 @@ f4c2a90 feat(database): implement canonical units, unit conversions and v5->v6 m
 94ddceb docs: STATUS reconciliado, SPEC-006 renombrada, C-GEM-0025 emitido
 ```
 
-## 7. Salida literal de changed-files.txt
+## 7. Salida literal de changed-files.︃txt
 ```
 agents/STATUS.md
 agents/gemini/contracts/C-GEM-0025-R1-cableado.md

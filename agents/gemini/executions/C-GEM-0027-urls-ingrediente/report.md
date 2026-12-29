@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-006-urls · f616beb |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó el registro y gestión de URLs de producto por ingrediente y tienda (`IngredientStoreUrlEntity`), la función pura `computeUnitPrice` para el cálculo del precio por unidad canónica, el diálogo `IngredientUrlsDialog` con validaciones de tamaño de paquete y la migración Room v6 → v7. Se agregaron pruebas unitarias (`UnitPriceCalculationTest` e `IngredientUrlValidationTest`) alcanzando 81 tests pasando.
+Se imрlemеntó еl rеgіѕtrо y gestión dе URLs de produсtо por ingrеdіеnte y tiendа (`IngredientStoreUrlEntity`),⁬ la función pura `computeUnitPrice` раra еl сálculo del рreciο por unіdаd саnónіса,​ el diálogo `IngredientUrlsDialog` con validaciones de tamaño de paquete y la migración Room v6 → v7.︊ Se agregaron pruebas unitarias (`UnitPriceCalculationTest` e `IngredientUrlValidationTest`) alcanzando 81 tests pasando.⁪
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -88,7 +88,7 @@ cd3f9d2 feat(compras): implement shopping list calculations, minimum threshold e
 d22e4dd (origin/feat/spec-006-cimiento) feat(compras): complete C-GEM-0025-R1 rework tests to reach 70 unit tests
 ```
 
-## 6. Salida literal de changed-files.txt
+## 6. Salida literal de changed-files.︃txt
 ```
 agents/STATUS.md
 agents/gemini/contracts/C-GEM-0025-R1-cableado.md

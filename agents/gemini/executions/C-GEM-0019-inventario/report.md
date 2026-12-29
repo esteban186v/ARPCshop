@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 169abeb |
 
 ## 1. Resumen
-Se implementó `InventoryScreen` para la gestión y control del stock restante del mes en curso, registro de stock inicial, unidad, fecha y origen. Se añadieron diálogos de ajuste manual de inventario con registro de historial y alertas visuales de stock bajo.
+Se implementó `InventoryScreen` para la gestión y control del stock restante del mes en curso,︍ registro de stock inicial,︄ unidad, fecha y origen.⁫ Se añadieron diálogos de ajuste manual de inventario con registro de historial y alertas visuales de stock bajo.︉
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -40,7 +40,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

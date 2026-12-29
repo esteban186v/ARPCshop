@@ -104,7 +104,7 @@ class ShoppingIngredientAggregationTest {
     }
 
     @Test
-    fun absentCanonicalUnitProducesConflict() {
+    fun standardUnitWithoutCanonicalUnitAggregatesInFamilyBase() {
         val amounts = listOf(
             ShoppingIngredientAmount(
                 ingredientId = 1L,
@@ -118,8 +118,77 @@ class ShoppingIngredientAggregationTest {
         val result = aggregateShoppingIngredients(amounts, conversions)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].isConflict)
+        assertFalse(result[0].isConflict)
         assertEquals("Sal", result[0].name)
+        assertEquals(100.0, result[0].quantity, 0.0001)
+        assertEquals("g", result[0].unit)
+    }
+
+    @Test
+    fun legacyCanonicalUnidadDoesNotBlockGramsAggregation() {
+        // Los ingredientes creados antes de existir unidad canónica tienen "unidad" por defecto.
+        val amounts = listOf(
+            ShoppingIngredientAmount(ingredientId = 1L, name = "Harina", quantity = "500", unit = "g", canonicalUnit = "unidad"),
+            ShoppingIngredientAmount(ingredientId = 1L, name = "Harina", quantity = "1", unit = "kg", canonicalUnit = "unidad")
+        )
+
+        val result = aggregateShoppingIngredients(amounts, conversions)
+
+        assertEquals(1, result.size)
+        assertFalse(result[0].isConflict)
+        assertEquals(1500.0, result[0].quantity, 0.0001)
+        assertEquals("g", result[0].unit)
+    }
+
+    @Test
+    fun litresAndMillilitresAggregateInMillilitres() {
+        val amounts = listOf(
+            ShoppingIngredientAmount(ingredientId = 3L, name = "Leche", quantity = "500", unit = "ml", canonicalUnit = "ml"),
+            ShoppingIngredientAmount(ingredientId = 3L, name = "Leche", quantity = "1", unit = "l", canonicalUnit = "ml"),
+            ShoppingIngredientAmount(ingredientId = 3L, name = "Leche", quantity = "1", unit = "l", canonicalUnit = "ml")
+        )
+
+        val result = aggregateShoppingIngredients(amounts, conversions)
+
+        assertEquals(1, result.size)
+        assertEquals(2500.0, result[0].quantity, 0.0001)
+        assertEquals("ml", result[0].unit)
+    }
+
+    @Test
+    fun ingredientSpecificConversionAllowsCountingUnitsInGrams() {
+        val specific = conversions + UnitConversionEntity(
+            id = 9,
+            fromUnit = "unidad",
+            toUnit = "g",
+            factor = 150.0,
+            ingredientId = 7L
+        )
+        val amounts = listOf(
+            ShoppingIngredientAmount(ingredientId = 7L, name = "Cebolla", quantity = "2", unit = "unidad", canonicalUnit = "unidad"),
+            ShoppingIngredientAmount(ingredientId = 7L, name = "Cebolla", quantity = "100", unit = "g", canonicalUnit = "unidad")
+        )
+
+        val result = aggregateShoppingIngredients(amounts, specific)
+
+        assertEquals(1, result.size)
+        assertFalse(result[0].isConflict)
+        assertEquals(400.0, result[0].quantity, 0.0001)
+        assertEquals("g", result[0].unit)
+    }
+
+    @Test
+    fun countableIngredientsStayInUnits() {
+        val amounts = listOf(
+            ShoppingIngredientAmount(ingredientId = 8L, name = "Huevo", quantity = "2", unit = "unidad", canonicalUnit = "unidad"),
+            ShoppingIngredientAmount(ingredientId = 8L, name = "Huevo", quantity = "1", unit = "docena", canonicalUnit = "unidad")
+        )
+
+        val result = aggregateShoppingIngredients(amounts, conversions)
+
+        assertEquals(1, result.size)
+        assertEquals(14.0, result[0].quantity, 0.0001)
+        assertEquals("unidad", result[0].unit)
     }
 
     @Test
@@ -129,13 +198,13 @@ class ShoppingIngredientAggregationTest {
                 name = "Arroz",
                 quantity = "0,5",
                 unit = "kg",
-                canonicalUnit = "kg"
+                canonicalUnit = "g"
             ),
             ShoppingIngredientAmount(
                 name = "Arroz",
                 quantity = "1.25",
                 unit = "kg",
-                canonicalUnit = "kg"
+                canonicalUnit = "g"
             )
         )
 
@@ -143,6 +212,7 @@ class ShoppingIngredientAggregationTest {
 
         assertEquals(1, result.size)
         assertEquals("Arroz", result.single().name)
-        assertEquals(1.75, result.single().quantity, 0.0001)
+        assertEquals(1750.0, result.single().quantity, 0.0001)
+        assertEquals("g", result.single().unit)
     }
 }

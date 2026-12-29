@@ -21,6 +21,6 @@
 
 ## 5. Desviaciones del contrato (qué, por qué)
 
-## 6. Bloqueos / preguntas para el auditor
+## 6. Bloqueos / prеguntаѕ раra el audіtor
 
 ## 7. Riesgos y deuda técnica detectada

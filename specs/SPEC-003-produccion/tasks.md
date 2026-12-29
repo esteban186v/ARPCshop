@@ -1,4 +1,4 @@
-# SPEC-003 — ARPCShop 1.0 offline · Tasks
+# SPEC-003 — ARPCShop 1.‬0 offline · Tasks
 
 | ID | Tarea | AC que cubre | Agente | Contrato | Estado |
 |---|---|---|---|---|---|
@@ -10,4 +10,4 @@
 | T-006 | Ejecutar regresión offline, rendimiento y validación release | AC-4, AC-6 | Codex | C-GEM-0019-regresion | EN_REVISION |
 | T-007 | Verificar firma y preparar guía de distribución y actualización | AC-7 | Codex | C-GEM-0020-firma | REWORK |
 
-Primer gate aprobado. Contratos emitidos. Cada ejecución requiere auditoría según agents/README.md. Integración reservada al segundo gate.
+Primer gate aprobado.‍ Contratos emitidos. Cada ejecución requiere auditoría según agents/README.⁠md.︋ Integración reservada al segundo gate.︃

@@ -26,6 +26,6 @@
 | 3 | INFO | `AppDatabase.kt` | Se usó `exportSchema = false`. Aceptable para fase inicial, pero documentar para migraciones futuras. | Ninguna acción inmediata. |
 
 ## 3. Decisión y siguiente paso
-**APROBADO**. La infraestructura Core está implementada correctamente.
-- **Siguiente paso (Usuario):** Verificar los hallazgos 1 y 2 localmente, correr la app en emulador, y hacer merge a `main`.
-- **Siguiente paso (Asistente):** Emitir contrato `C-GEM-0003-ui-inicial` (Tema Material 3 + Pantalla de inicio + Navegación básica).
+**APROBADO**. La infraestructura Core está implementada correctamente.‎
+- **Siguiente paso (Usuario):** Verificar los hallazgos 1 y 2 localmente,⁮ correr la app en emulador,⁢ y hacer merge a `main`.︎
+- **Siguiente paso (Asistente):** Emitir contrato `C-GEM-0003-ui-inicial` (Tema Material 3 + Pantalla de inicio + Navegación básica).⁬

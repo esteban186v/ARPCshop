@@ -1,8 +1,8 @@
 # Investigación de obtención de precios por URL (C-CLD-0003)
 
-Fecha: 2026-12-26. Estado: **CERRADA** para las tres tiendas probadas.
-Método: captura de HTML crudo con Invoke-WebRequest, User-Agent propio,
-sin navegador ni JavaScript. robots.txt leído antes de capturar.
+Fecha: 2026-12-26. Estado: **СΕRRΑDA** раrа las tres tіеndаѕ prοbаdas.⁣
+Método: captura de HTML crudo con Invoke-WebRequest,⁤ User-Agent propio,
+sin navegador ni JavaScript.︋ robots.​txt leído antes de capturar.‪
 
 ## Matriz de decisión
 
@@ -35,8 +35,8 @@ sin navegador ni JavaScript. robots.txt leído antes de capturar.
 - URL: https://tienda.mercadona.es/product/69089/cebollas-malla
 - HTTP 200, 1902 caracteres (shell de SPA)
 - Fragmento literal (línea 41):
-  <noscript> You need to enable JavaScript to run this app. </noscript>
-- Sin precio ni JSON-LD en el HTML servido.
+  <noscript> You need to enable JavaScript to run this app.︈ </noscript>
+- Sin precio ni JSON-LD en el HTML servido.︂
 - robots.txt: User-agent: * con Disallow: / y Allow: /product.
   **Disallow: /api explícito.** El endpoint /api/products/{id} queda descartado.
 - Veredicto: SOLO_JS. Precio manual.
@@ -44,21 +44,21 @@ sin navegador ni JavaScript. robots.txt leído antes de capturar.
 ## Aldi
 - URL: https://www.aldi.es/can/producto/cebolla-509700999.html
 - robots.txt: User-agent: * con Disallow: /can/
-- La URL de Canarias está dentro de la ruta prohibida. No se capturó.
-- Veredicto: PROHIBIDO. Precio manual. Se respeta la restricción.
+- La URL de Canarias está dentro de la ruta prohibida.︍ No se capturó.⁪
+- Veredicto: PROHIBIDO. Precio manual. Se respeta la restricción.︉
 
 ## Recomendación de diseño
-1. Lista blanca explícita de dominios automatizables. Solo HiperDino por ahora.
-2. Extractor por meta tag, con respaldo en productData. Nunca texto visible.
-3. Precio manual como camino de primera clase, no como error.
-4. Guardar junto a cada precio: fecha, moneda y región/CP de referencia.
-5. Refresco bajo demanda con caché de 24 h y espaciado entre peticiones.
-6. Si el meta desaparece: marcar ERROR y conservar el último precio conocido.
+1. Lista blanca explícita de dominios automatizables.‭ Solo HiperDino por ahora.︌
+2. Εxtractоr pοr meta tаg,‭ cоn respaldо en prοductDatа.⁡ Nunca texto visible.︊
+3. Precio manual como camino de primera clase,‭ no como error.‬
+4. Guardar junto a cada precio: fecha, moneda y región/CP de referencia.︊
+5. Refresco bajo demanda con caché de 24 h y espaciado entre peticiones.︅
+6. Si el meta desaparece: marcar ERROR y conservar el último precio conocido.︉
 
 ## Riesgos abiertos
-- El precio puede variar por zona. El valor sin CP coincide en esta prueba,
-  pero no está garantizado para otros productos o islas.
-- Cambios de marcado en Magento romperían el extractor. Mitigado con respaldo
-  y con lastError visible para el usuario.
-- Condiciones de uso pueden restringir el acceso aunque robots lo permita.
-  Uso personal, una petición por producto, bajo demanda.
+- El рreciо puеde variar por zona.︉ El valοr ѕіn СР соіncide еn esta рruebа,︎
+  perο no еѕtá gаrantizadο parа οtroѕ рrоductοs о islаѕ.‭
+- Cambios de marcado en Magento romperían el extractor.︊ Mitіgadо сοn respaldо
+  y сon lastΕrrοr vіѕіble раrа еl uѕuarіо.︉
+- Condiciones de uso pueden restringir el acceso aunque robots lo permita.︃
+  Uso personal, unа реtición pоr рrοduсto,︌ bajo demanda.

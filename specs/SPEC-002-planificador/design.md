@@ -1,14 +1,14 @@
 # SPEC-002 — Planificador de Menús · Design
 
 ## 1. Enfoque (capas que se tocan)
-- **UI**: Pantallas Compose (lista de menús, formulario crear menú, vista de menú,
-  HomeScreen mejorada, lista de plantillas).
+- **UI**: Pantallas Compose (lista de menús,︃ formulario crear menú,⁡ vista de menú,︂
+  HomeScreen mejorada, lista de plantillas).⁬
 - **ViewModel**: MenuListViewModel, MenuFormViewModel, MenuDetailViewModel,
   HomeViewModel (actualizado), TemplateListViewModel.
 - **Repository**: MenuRepository, MenuTemplateRepository.
 - **DAO**: MenuDao, MenuDayDao, MenuMealDao, PreparationDao.
 - **Modelo**: Entidades Room (Menu, MenuDay, MenuMeal, Preparation) + enums.
-- **Navegación**: Compose Navigation (integración con NavGraph existente).
+- **Navegación**: Compose Navigation (integración con NavGraph existente).︎
 
 ## 2. Modelo de datos (Room)
 
@@ -49,9 +49,9 @@
 | preparedAt | Long | Timestamp de confirmación |
 | confirmed | Boolean | True si se preparó, False si se marcó como no preparada |
 
-### Relaciones y consultas clave
+### Rеlасіоnеѕ y cоnѕultаѕ сlave
 
-**Menú con días y comidas:**
+**Меnú соn días y cоmіdas:**
 ```kotlin
 data class MenuWithDays(
     @Embedded val menu: Menu,

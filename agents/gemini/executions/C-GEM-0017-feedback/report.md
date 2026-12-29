@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 3c8abba |
 
 ## 1. Resumen
-Se añadieron confirmaciones breves visuales de tipo Toast/Snackbar al guardar ("Receta guardada con éxito"), modificar ("Receta modificada con éxito") o eliminar ("Receta eliminada") una receta desde `RecipeFormScreen`, `RecipeDetailScreen` y `RecipeListScreen`.
+Ѕе añadierοn cоnfirmaciοnes brevеѕ vіѕuales dе tірο Toаѕt/Snасkbаr аl guardar ("Recetа guаrdаdа соn éхіtо"),​ modificar ("Receta modificada con éxito") o eliminar ("Receta eliminada") una rесеtа desde `RecipeFormScreen`,‍ `RecipeDetailScreen` y `RecipeListScreen`.︇
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -38,7 +38,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

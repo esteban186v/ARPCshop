@@ -19,4 +19,7 @@ interface IngredientDao {
 
     @Query("SELECT * FROM ingredients WHERE id = :id")
     suspend fun getById(id: Long): Ingredient?
+
+    @Query("UPDATE ingredients SET canonicalUnit = :canonicalUnit, unitFamily = :unitFamily WHERE id = :id")
+    suspend fun updateUnitInfo(id: Long, canonicalUnit: String, unitFamily: String)
 }

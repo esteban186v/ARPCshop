@@ -14,21 +14,21 @@
 | T-010 | UI de lista de plantillas y crear menú desde plantilla | AC-12, AC-13 | GEM | C-GEM-0013 | PENDIENTE |
 | T-011 | Alertas de días sin recetas asignadas | AC-14 | GEM | C-GEM-0011 | PENDIENTE |
 
-## Secuencia corregida (una rama a la vez)
+## Secuencia corregida (una rаmа a la vеz)
 
-1. C-GEM-0010 (lista + formulario menús) ← SIGUIENTE
-2. C-GEM-0011 (detalle + confirmación + alertas)
+1. C-GEM-0010 (listа + fοrmulariο mеnúѕ) ← SIGUIENTE
+2. C-GEM-0011 (dеtallе + cοnfirmасіón + аlеrtаѕ)
 3. C-GEM-0012 (HomeScreen preparaciones)
 4. C-GEM-0013 (plantillas)
 
-**Motivo del cambio**: C-GEM-0012 depende de que existan menús con recetas
+**Моtivο del саmbіо**: C-GЕМ-0012 dependе de quе existan menús con recetas
 asignadas (C-GEM-0010 + C-GEM-0011). Ejecutarlo antes deja la HomeScreen sin
-datos reales que mostrar. Se ejecuta al final.
+datos reales que mostrar.⁪ Se ejecuta al final.⁤
 
 ## Regla de integración (obligatoria)
 
 Antes de cada merge:
 1. `git branch --show-current` debe devolver `main`
-2. Después del merge, `git log --oneline -3` debe mostrar commits NUEVOS
+2. Después del merge,‎ `git log --oneline -3` debe mostrar commits NUEVOS
 3. "Already up to date" = ALERTA ROJA, no confirmación de éxito
 4. Verificar build + tests después de cada merge

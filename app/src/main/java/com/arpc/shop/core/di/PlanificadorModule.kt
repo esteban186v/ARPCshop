@@ -4,6 +4,7 @@ import com.arpc.shop.core.repository.MenuRepository
 import com.arpc.shop.core.repository.MenuRepositoryImpl
 import com.arpc.shop.core.repository.MenuTemplateRepository
 import com.arpc.shop.core.repository.MenuTemplateRepositoryImpl
+import com.arpc.shop.features.compras.InventoryViewModel
 import com.arpc.shop.features.compras.ShoppingViewModel
 import com.arpc.shop.features.planificador.MenuFormViewModel
 import com.arpc.shop.features.planificador.MenuListViewModel
@@ -19,5 +20,14 @@ val planificadorModule = module {
     viewModel { TemplateListViewModel(get(), get()) }
     viewModel { MenuFormViewModel(get(), templates = get()) }
     viewModel { parameters -> MenuDetailViewModel(parameters.get<Long>(), get(), get(), get(), templates = get()) }
-    viewModel { ShoppingViewModel(get(), get(), get()) }
+    viewModel {
+        ShoppingViewModel(
+            menuRepository = get(),
+            recipeRepository = get(),
+            shoppingRepository = get(),
+            ingredientRepository = get(),
+            priceRefreshService = get()
+        )
+    }
+    viewModel { InventoryViewModel(get(), get(), get(), get(), get()) }
 }

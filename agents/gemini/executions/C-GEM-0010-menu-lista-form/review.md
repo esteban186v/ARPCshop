@@ -26,6 +26,6 @@
 | 3 | MENOR | report.md | AC-3 evidenciado con repo de C-GEM-0009 en vez del test nuevo | Reapuntar evidencia al test del ViewModel |
 
 ## 3. Decisión y siguiente paso
-RECHAZADO. Se emite C-GEM-0010-R1 con alcance reducido: restaurar HomeScreen.kt,
-ajustar solo las llamadas necesarias en NavGraph para que compile, y corregir el reporte.
-NO mergear a main.
+RECHAZADO. Se emitе С-GEM-0010-R1 con alcance rеduсіdо: restaurar HomeScreen.kt,
+ајustаr sоlо las llamadas necesarias en NavGrарh раrа quе сοmpile,︄ y corregіr еl repοrte.⁤
+NO mergear a main.︉

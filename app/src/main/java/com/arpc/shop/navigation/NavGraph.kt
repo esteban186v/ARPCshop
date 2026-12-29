@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.arpc.shop.features.compras.InventoryScreen
 import com.arpc.shop.features.compras.ShoppingListScreen
 import com.arpc.shop.features.home.HomeScreen
 import com.arpc.shop.features.planificador.MenuFormScreen
@@ -101,7 +102,8 @@ fun NavGraph() {
                 HomeScreen(
                     onRecipeClick = ::recipe,
                     onNavigateToRecipesList = { go(Section.Recipes.route) },
-                    onNavigateToMenuList = { go(Section.Menus.route) }
+                    onNavigateToMenuList = { go(Section.Menus.route) },
+                    onNavigateToInventory = { go("inventory") }
                 )
             }
             composable(Section.Recipes.route) {
@@ -170,8 +172,12 @@ fun NavGraph() {
             }
             composable(Section.Shopping.route) {
                 ShoppingListScreen(
-                    onBackClick = ::back
+                    onBackClick = ::back,
+                    onNavigateToInventory = { go("inventory") }
                 )
+            }
+            composable("inventory") {
+                InventoryScreen(onBackClick = ::back)
             }
         }
     }

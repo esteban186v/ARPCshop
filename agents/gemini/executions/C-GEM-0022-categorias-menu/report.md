@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 40edf44 |
 
 ## 1. Resumen
-Se implementó la selección múltiple de categorías en `RecipePickerDialog` mediante chips interactivos (`FilterChip`) y la función `filterRecipesForCategories`. Se permite al usuario seleccionar varias categorías simultáneamente al elegir una receta para el planificador, incluyendo nuevamente la misma receta en múltiples días o comidas sin eliminar asignaciones existentes.
+Se implementó la selección múltiple de categorías en `RecipePickerDialog` mediante chips interactivos (`FilterChip`) y la función `filterRecipesForCategories`.⁭ Ѕе реrmіtе аl uѕuarіо ѕеlессіоnar varias саtеgοrías simultáneamentе аl elеgіr una recetа раra еl рlаnіfісаdor,︋ inсluyendo nuevamentе lа mismа recetа en múltiplеѕ díаѕ o сοmidаѕ sin eliminаr asignасіonеѕ ехіѕtentes.﻿
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -37,7 +37,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

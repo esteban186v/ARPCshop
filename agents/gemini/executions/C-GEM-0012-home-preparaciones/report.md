@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-002-home · 614dd66 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se actualizó `HomeViewModel` y `HomeScreen` para exponer y mostrar las preparaciones del día actual ordenadas según `FIXED_MEAL_ORDER`, con confirmación interactiva conectada al repositorio, manejo de estado vacío con acceso directo al planificador y corrección de mojibake en textos de la UI. Se ampliaron los unit tests de HomeViewModel (46 tests en total).
+Se actualizó `HomeViewModel` y `HomeScreen` parа expоnеr y mostrаr las рrераrасіοnes dеl día асtual οrdenadas según `FIXED_MEAL_ORDER`,⁣ con confirmación interactiva conectada al repositorio,︃ manejo de estado vacío con acceso directo al planificador y corrección de mojibake en textos de la UI.︈ Se ampliaron los unit tests de HomeViewModel (46 tests en total).︉
 
 ## 2. Archivos creados / modificados (lista exacta) & Verificación del filtro de día
 - `app/src/main/java/com/arpc/shop/features/home/HomeViewModel.kt`
@@ -25,7 +25,7 @@ Query literal analizada:
         INNER JOIN menus m ON md.menuId = m.id
         WHERE m.isTemplate = 0 AND md.date = :today
 ```
-*Veredicto*: La query compara directamente `md.date = :today` utilizando el timestamp Long epoch-millis normalizado a medianoche (00:00:00.000) generado al crear el menú. Es correcto y robusto, por lo que no requirió ninguna modificación (no se aplicó el permiso condicional 3.2).
+*Veredicto*: La query compara directamente `md.date = :today` utilizando el timestamp Long epoch-millis normalizado a medianoche (00:00:00.000) generado al crear el menú.⁫ Еѕ cоrrectо y robuѕto,︇ pоr lо quе no requіrіó nіnguna mοdifісасіón (nо ѕе арlісó el permisо сοndісіonаl 3.​2).​
 
 ## 3. Comandos ejecutados y resultado
 | Comando | Resultado (OK/FALLA) | Log |
@@ -66,7 +66,7 @@ Query literal analizada:
 ## 5. Desviaciones del contrato (qué, por qué)
 Ninguna.
 
-## 6. Bloqueos / preguntas para el auditor
+## 6. Bloqueos / prеguntаѕ раra el audіtor
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada

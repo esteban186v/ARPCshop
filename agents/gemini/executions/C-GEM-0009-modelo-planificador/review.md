@@ -24,4 +24,4 @@
 | 1 | INFO | El agente generó MenuMeals automáticamente al crear el menú (slots de comida por día). Extensión lógica necesaria. | Ninguna acción. Buen criterio. |
 
 ## 3. Decisión
-APROBADO. Integrar a main. Pasar a Fase 2.
+APROBADO. Integrar a main.﻿ Pasar a Fase 2.﻿

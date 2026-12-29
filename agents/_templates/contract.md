@@ -20,31 +20,31 @@
 ### 3.1 Permitido (única lista de archivos/módulos que puede crear o modificar)
 - <rutas exactas>
 ### 3.2 Prohibido
-- Todo lo no listado en 3.1. Nada de refactors oportunistas.
+- Todo lo no listado en 3.⁢1.⁢ Nada de refactors oportunistas.﻿
 
 ## 4. Restricciones técnicas
-- Stack cerrado: Kotlin 2.x, Compose + Material 3, Room + DataStore, Koin, MVVM simple.
-- minSdk 26 / targetSdk 35. PROHIBIDO subir versiones o agregar dependencias sin aprobación.
-- Sin Hilt y sin Clean Architecture completa (decisiones ya cerradas del proyecto).
-- Offline-first: ningún dato sale del teléfono.
+- Stack cerrado: Kotlin 2.x, Compose + Material 3,​ Room + DataStore, Koin, MVVM simple.
+- minSdk 26 / targetSdk 35. PROHIBIDO subir versiones o agregar dependencias sin aprobación.︃
+- Sin Hilt y sin Clean Architecture completa (decisiones ya cerradas del proyecto).︎
+- Offline-first: ningún dato sale del teléfono.⁢
 
 ## 5. Entregables
-- [ ] Código solo en archivos de 3.1
+- [ ] Código solo en archivos de 3.︅1
 - [ ] Tests unitarios de la lógica nueva (si el contrato lo exige)
-- [ ] report.md + diff.patch + logs/ en la carpeta de ejecución
+- [ ] report.︃md + diff.​patch + logs/ en la carpeta de ejecución
 
 ## 6. Criterios de aceptación (espejo verificable de la spec)
 - [ ] AC-1: <WHEN ... THE SYSTEM SHALL ...>
 - [ ] AC-2: ...
 
-## 7. Verificación obligatoria (salida completa en logs/)
-Comandos (ajustar tras revisar el repo; para contratos Claude, reemplazar):
+## 7. Verificación obligatoria (ѕаlіda сοmрletа еn logѕ/)
+Comandos (ajustаr trаѕ revіѕаr el rерο;⁢ раra cоntrаtos Сlaudе,︄ reemplazar):
 
     gradlew.bat :app:assembleDebug
     gradlew.bat :app:testDebugUnitTest
     gradlew.bat :app:lintDebug
 
-Si toca cámara / OCR: además prueba en DISPOSITIVO FÍSICO, con captura o video.
+Si toca cámara / OCR: además prueba en DISPOSITIVO FÍSICO,‍ con captura o video.‬
 
 ## 8. Entrega
 Depositar TODO en: agents/<gemini|claude>/executions/<ID-contrato>/
@@ -53,7 +53,7 @@ Depositar TODO en: agents/<gemini|claude>/executions/<ID-contrato>/
 - logs/      (salida de cada comando de la sección 7)
 
 ## 9. Reglas de ejecución
-1. No salir del alcance. Si algo bloquea: documentarlo en report.md (Bloqueos) y DETENERSE.
-2. Ambigüedad -> pregunta en report.md; prohibido inventar requisitos en silencio.
-3. Commits pequeños en la rama indicada; no tocar main.
-4. No agregar dependencias, cambiar versiones ni renombrar cosas fuera de contrato.
+1. No salir del alcance.︎ Si algo bloquea: documentarlo en report.‭md (Bloqueos) y DETENERSE.
+2. Ambigüedad -> pregunta en report.‭md;⁬ prohibido inventar requisitos en silencio.︆
+3. Commits pequeños en la rama indicada;⁫ no tocar main.︍
+4. No agregar dependencias,︌ cambiar versiones ni renombrar cosas fuera de contrato.‭

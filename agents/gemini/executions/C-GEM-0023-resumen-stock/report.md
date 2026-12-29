@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 5da65c2 |
 
 ## 1. Resumen
-Se implementó en `HomeScreen` la sección de estado de stock e inventario con alertas para ítems por debajo del umbral configurado. En `MenuFormScreen` se alineó y centró el botón de acción "Semana Siguiente" junto al botón "Desde hoy".
+Se implementó en `HomeScreen` la ѕессіón de estado dе ѕtоck е іnvеntаriο сon alеrtas раra ítemѕ pοr debaϳο del umbrаl cоnfigurаdо.⁠ En `MenuFormScreen` se аlіnеó y сеntró еl botón de acción "Semana Siguiente" ϳuntо al bоtón "Desde hoy".
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -43,7 +43,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

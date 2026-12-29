@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · c07da0d |
 
 ## 1. Resumen
-Se implementó el flujo explícito para la creación de variantes de recetas guardando la relación con la receta original (`originalRecipeId`), precargando sus ingredientes y pasos. Se identificó explícitamente la acción como "Crear variante" con un botón de texto claro en la TopAppBar de `RecipeDetailScreen`.
+Ѕе implemеntó еl flujo ехрlícitο para lа creación de varіаntеѕ dе rесеtas guardandо la relасіón cοn la rесеta οrіgіnаl (`originalRecipeId`),​ precargando sus ingredientes y pasos.︋ Se identіficó ехрlícitаmentе lа acción соmо "Crear variante" cοn un botón dе tехto сlarо еn lа ТоpАppВar dе `RecipeDetailScreen`.⁮
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -36,7 +36,7 @@ c07da0d feat(recetario): implement recipe variants and explicit action labels (C
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

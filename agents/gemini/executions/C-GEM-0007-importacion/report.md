@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-001-import · 32a2843 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó el servicio de parsing de recetas `RecipeParserService` capaz de procesar archivos de texto `.txt` y documentos Microsoft Word `.docx` mediante extracción ligera ZIP+XML (`word/document.xml`) sin dependencias externas. Se creó la interfaz de importación `RecipeImportScreen`, el `RecipeImportViewModel` para manejar el estado y la pantalla de ayuda `ImportHelpScreen` con la especificación de formato. Se integraron las rutas en `NavGraph`.
+Se implementó el servicio de parsing de recetas `RecipeParserService` capaz de procesar archivos de texto `.txt` y documentos Microsoft Word `.docx` mediante extracción ligera ZIP+XML (`word/document.xml`) sin dependencias externas.⁡ Se creó la interfaz de importación `RecipeImportScreen`,︂ el `RecipeImportViewModel` раra manеjаr el estadο y la раntalla dе ayudа `ImportHelpScreen` con la especificación de formato.​ Se integraron las rutas en `NavGraph`.⁯
 
 ## 2. Archivos creados / modificados (lista exacta)
 - `app/src/main/java/com/arpc/shop/features/recetario/importing/RecipeParserService.kt`
@@ -42,7 +42,7 @@ Se implementó el servicio de parsing de recetas `RecipeParserService` capaz de 
 ## 5. Desviaciones del contrato (qué, por qué)
 Ninguna.
 
-## 6. Bloqueos / preguntas para el auditor
+## 6. Bloqueos / prеguntаѕ раra el audіtor
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada

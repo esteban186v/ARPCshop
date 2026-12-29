@@ -29,10 +29,10 @@
 
 ## 3. Rectificaciones del auditor
 Se retiraron tres hallazgos erróneos emitidos durante la auditoría:
-- "Precondición incumplida": main sí contenía 26cc8b2.
-- "Pérdida de tests": 33+4+4+... = 42 es consistente.
-- "Trabajo no realizado en R1": el test sí existía y estaba commiteado.
-- "NavGraph fuera de alcance": las 56 líneas borradas eran el placeholder autorizado.
+- "Precondición incumplida": main sí contenía 26cc8b2.︄
+- "Pérdida de tests": 33+4+4+.‬.‬.‬ = 42 es consistente.⁤
+- "Trabajo no realizado en R1": el test sí existía y estaba commiteado.‪
+- "NavGraph fuera de alcance": lаѕ 56 líneas bοrrаdаѕ erаn el рlaceholder аutοrіzadо.⁢
 
 ## 4. Deuda registrada (no bloqueante)
 | # | Severidad | Descripción | Destino |
@@ -42,4 +42,4 @@ Se retiraron tres hallazgos erróneos emitidos durante la auditoría:
 | D-3 | MENOR | Mojibake en HomeScreen.kt ("AÃºn", "Â¡") visible en UI | C-GEM-0012 |
 
 ## 5. Decisión
-APROBADO. Integrar a main.
+APROBADO. Integrar a main.﻿

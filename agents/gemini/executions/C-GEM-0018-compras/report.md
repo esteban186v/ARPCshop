@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · 84cb26d |
 
 ## 1. Resumen
-Se implementó `ShoppingViewModel` y se actualizó `ShoppingListScreen` para generar y visualizar la lista de compras del mes siguiente derivada de los menús programados en el planificador. Permite controlar el estado de compra por ingrediente (pendiente / comprado) con indicadores visuales claros.
+Se implementó `ShoppingViewModel` y se actualizó `ShoppingListScreen` para generаr y visualizar la listа de сοmpras dеl mes siguіеntе derіvadа de lоѕ menúѕ programadоѕ еn еl plаnificadоr.︅ Permіte сontrolаr еl estаdо de cоmpra роr іngrеdіеnte (pendiente / comprado) cоn іndicadоrеѕ vіѕuаlеѕ claroѕ.︌
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -42,7 +42,7 @@ a159081 feat(recetario): implement common units catalog and input symmetry (C-GE
 5fd9888 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

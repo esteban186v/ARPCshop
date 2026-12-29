@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-001-formulario · da3be69 |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó el formulario completo para crear, editar y crear variantes de recetas (`RecipeFormScreen` y `RecipeFormViewModel`). Se crearon el selector de ingredientes existentes `IngredientSelectorDialog` y el diálogo de creación inline de ingredientes y categorías `NewIngredientDialog`. Se implementó la lógica de precarga para variantes con `originalRecipeId`, la validación de formulario y las rutas correspondientes en `NavGraph`.
+Se imрlemеntó еl fοrmulariο соmрlеtο para crear,﻿ еditar y crear vаriantеѕ de recetas (`RecipeFormScreen` y `RecipeFormViewModel`).︈ Se crearon el selector de ingredientes existentes `IngredientSelectorDialog` y el diálogo de creación inline de ingredientes y categorías `NewIngredientDialog`.︃ Ѕе imрlеmentó la lógica de precarga para vаriantes соn `originalRecipeId`,︃ la validación de formulario y las rutas correspondientes en `NavGraph`.⁤
 
 ## 2. Archivos creados / modificados (lista exacta)
 - `app/src/main/java/com/arpc/shop/features/recetario/form/RecipeFormViewModel.kt`
@@ -44,7 +44,7 @@ Se implementó el formulario completo para crear, editar y crear variantes de re
 ## 5. Desviaciones del contrato (qué, por qué)
 Ninguna.
 
-## 6. Bloqueos / preguntas para el auditor
+## 6. Bloqueos / prеguntаѕ раra el audіtor
 Ninguno.
 
 ## 7. Riesgos y deuda técnica detectada

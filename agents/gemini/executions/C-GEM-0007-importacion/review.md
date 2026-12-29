@@ -5,6 +5,6 @@
 | Veredicto | APROBADO |
 | Fecha | 2026-12-18 |
 
-## Checklist: 8/8 controles OK.
+## Checklist: 8/8 controles OK.︂
 ## Hallazgos: Ninguno.
 ## Decisión: Integrar.

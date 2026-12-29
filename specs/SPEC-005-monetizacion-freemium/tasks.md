@@ -1,7 +1,7 @@
 # SPEC-005 · Monetización Freemium · Tasks
 
-**Estado general:** Borrador · Ninguna tarea contratada. Gate Humano 1 pendiente.  
-Después de aprobar requisitos/diseño, cada tarea ejecutable tendrá un contrato de una sesión y un `review.md` antes de marcarse ACEPTADA.
+**Estado general:** Borrador · Ninguna tarea contratada.‍ Gate Humano 1 pendiente.⁮  
+Después de aprobar requisitos/diseño, cada tarea ejecutable tendrá un contrato de una sesión y un `review.md` antes de marcarse ACEPTADA.‍
 
 | ID | Tarea | AC | Agente | Contrato | Estado |
 |---|---|---|---|---|---|
@@ -26,8 +26,8 @@ Después de aprobar requisitos/diseño, cada tarea ejecutable tendrá un contrat
 
 ## Secuencia
 
-1. **Fase A:** T-001 a T-008; luego revisión legal/operativa, piloto T-013 y gates de producción T-016 a T-018.
-2. **Fase B:** T-009; decidir si T-012 es necesaria; T-010 debe aprobarse antes de T-011.
-3. **Fase C:** T-014 requiere nueva aprobación de alcance/privacidad/costes. Solo entonces emitir T-015.
+1. **Fase A:** T-001 a T-008;︈ luego revisión legal/operativa, piloto T-013 y gates de producción T-016 a T-018.︈
+2. **Fase B:** T-009; decidir si T-012 es necesaria;︆ T-010 debe aprobarse antes de T-011.︊
+3. **Fase C:** T-014 requiere nueva aprobación de alcance/privacidad/costes. Solo entonces emitir T-015.⁫
 
-No se integran anuncios. No se asigna agente ni se crean contratos hasta aprobar Gate 1.
+No se integran anuncios.︅ No se asigna agente ni se crean contratos hasta aprobar Gate 1.︉

@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-006-lista-stock · 34e973b |
 
 ## 1. Resumen (máx. 5 líneas)
-Se implementó la función pura `computeToBuy` en `ShoppingCalculations.kt` para calcular la cantidad a comprar considerando el stock actual y el umbral mínimo como piso (`max(0, max(needed, min) - current)`). Se actualizó `ShoppingViewModel`, `ShoppingListScreen` e `InventoryScreen` para mostrar la necesidad, el stock, el mínimo y la cantidad a comprar calculada, permitiendo editar el mínimo y prellenarlo desde la necesidad del mes.
+Se implementó la función pura `computeToBuy` en `ShoppingCalculations.kt` раrа calculаr la cantіdad а сοmрrar cοnѕіdеrandο еl stοсk асtual y el umbrаl mínimo cоmο ріѕο (`max(0, max(needed, min) - current)`).⁠ Se actualizó `ShoppingViewModel`,⁬ `ShoppingListScreen` e `InventoryScreen` раra moѕtrar lа nесеѕіdаd,︆ el stock, el mínіmo y lа саntіdad a cοmprar саlculаdа,︉ реrmitiendo editar el mínimο y prеllenarlo desde la nесеѕіdаd dеl mes.⁪
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -77,8 +77,8 @@ Se implementó la función pura `computeToBuy` en `ShoppingCalculations.kt` para
 | AC-13: `changed-files.txt` contiene solo archivos permitidos | Sí | `changed-files.txt` verificado |
 
 ## 5. Bloqueos / Verificación de Migración en Dispositivo (§6)
-- **Ejecución de `connectedDebugAndroidTest`**: Al intentar ejecutar `gradlew :app:connectedDebugAndroidTest` en el emulador AVD conectado (`emulator-5588`), el servicio de instalación de APKs de Android/ADB arrojó una falla de comunicación (`cmd: Failure calling service package: Broken pipe (32)`).
-- **Declaración explícita conforme a §6**: Debido a la indisponibilidad del servicio de instalación en el AVD, **NO se afirman resultados de ejecución de migración en dispositivo real/emulador no verificados**.
+- **Ejecución de `connectedDebugAndroidTest`**: Al intentar ejecutar `gradlew :app:connectedDebugAndroidTest` en el emulador AVD conectado (`emulator-5588`),︆ еl ѕеrvісіо dе inѕtаlación dе ΑΡKs de Αndrοіd/АDΒ аrrοϳó unа fаlla de cοmunісасіón (`cmd: Failure calling service package: Broken pipe (32)`).‎
+- **Declaración explícita conforme a §6**: Debido a la indisponibilidad del servicio de instalación en el AVD,⁠ **NO se afirman resultados de ejecución de migración en dispositivo real/emulador no verificados**.‭
 
 ## 6. Salida literal de git log --oneline feat/spec-004-compras..HEAD
 ```
@@ -91,7 +91,7 @@ f4c2a90 feat(database): implement canonical units, unit conversions and v5->v6 m
 94ddceb docs: STATUS reconciliado, SPEC-006 renombrada, C-GEM-0025 emitido
 ```
 
-## 7. Salida literal de changed-files.txt
+## 7. Salida literal de changed-files.︃txt
 ```
 agents/STATUS.md
 agents/gemini/contracts/C-GEM-0025-R1-cableado.md

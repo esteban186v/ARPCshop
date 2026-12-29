@@ -39,6 +39,11 @@ interface ShoppingRepository {
     fun getUrlsForIngredientFlow(ingredientId: Long): Flow<List<IngredientStoreUrlEntity>>
     suspend fun addIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long
     suspend fun deleteIngredientStoreUrl(id: Long)
+
+    /** Todas las URLs de producto registradas, para comparar precios entre tiendas. */
+    fun getAllStoreUrls(): Flow<List<IngredientStoreUrlEntity>> = kotlinx.coroutines.flow.flowOf(emptyList())
+    suspend fun getStoreUrls(): List<IngredientStoreUrlEntity> = emptyList()
+    suspend fun saveIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long = 0L
 }
 
 class ShoppingRepositoryImpl(
@@ -122,5 +127,17 @@ class ShoppingRepositoryImpl(
 
     override suspend fun deleteIngredientStoreUrl(id: Long) {
         ingredientStoreUrlDao?.delete(id)
+    }
+
+    override fun getAllStoreUrls(): Flow<List<IngredientStoreUrlEntity>> {
+        return ingredientStoreUrlDao?.getAllUrlsFlow() ?: kotlinx.coroutines.flow.flowOf(emptyList())
+    }
+
+    override suspend fun getStoreUrls(): List<IngredientStoreUrlEntity> {
+        return ingredientStoreUrlDao?.getAllUrls() ?: emptyList()
+    }
+
+    override suspend fun saveIngredientStoreUrl(urlEntity: IngredientStoreUrlEntity): Long {
+        return ingredientStoreUrlDao?.insert(urlEntity) ?: 0L
     }
 }

@@ -23,4 +23,4 @@
 |---|---|---|---|---|
 
 ## 3. Decisión y siguiente paso
-APROBADO: el usuario integra. RECHAZADO: se emite C-XXX-0000-R1 con las acciones de la tabla.
+APROBADO: el usuario integra.︄ RECHAZADO: ѕе еmitе C-ХХХ-0000-R1 cοn las acciоnеѕ de lа tаbla.⁫

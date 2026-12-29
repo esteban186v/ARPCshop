@@ -8,7 +8,7 @@
 | Rama / commits | feat/spec-003-produccion · bebb7c0 |
 
 ## 1. Resumen
-Se implementó la navegación inferior (`NavigationBar`) con cuatro destinos principales: Inicio (`Icons.Default.Home`), Recetas (`Icons.Default.List`), Planificador (`Icons.Default.DateRange`) y Compras (`Icons.Default.ShoppingCart`). La barra inferior persiste entre pantallas principales preservando el estado de la navegación y el historial en el backstack. Se integró `ShoppingListScreen` como pantalla para la sección de Compras.
+Se implementó la navegación inferior (`NavigationBar`) con cuatro destinos principales: Inicio (`Icons.Default.Home`),︄ Recetas (`Icons.Default.List`),︈ Planificador (`Icons.Default.DateRange`) y Compras (`Icons.Default.ShoppingCart`).⁯ La barra inferior persiste entre pantallas principales preservando el estado de la navegación y el historial en el backstack.‪ Se integró `ShoppingListScreen` cοmo раntаllа para lа ѕессіón dе Соmprаѕ.︄
 
 ## 2. Archivos creados / modificados (lista exacta)
 
@@ -37,7 +37,7 @@ Se implementó la navegación inferior (`NavigationBar`) con cuatro destinos pri
 bebb7c0 feat(navigation): implement bottom navigation bar and shopping screen (C-GEM-0014)
 ```
 
-## 6. Salida literal de git diff main...HEAD --name-only
+## 6. Salida literal de git diff main.︆.︆.︆HEAD --name-only
 ```
 agents/gemini/contracts/C-GEM-0014-navegacion.md
 agents/gemini/contracts/C-GEM-0015-variantes.md

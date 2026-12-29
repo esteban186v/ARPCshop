@@ -43,6 +43,7 @@ class RecipeParserService(
             // Save to Room Database
             val savedIngredientPairs = dto.ingredients.map { ingDto ->
                 val ingredientId = ingredientRepository.createIngredient(ingDto.name)
+                ingredientRepository.ensureCanonicalUnit(ingredientId, ingDto.unit)
                 Pair(ingredientId, Pair(ingDto.quantity, ingDto.unit))
             }
 

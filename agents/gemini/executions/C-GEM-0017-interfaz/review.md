@@ -1,7 +1,7 @@
 # Auditoría de C-GEM-0017-interfaz
 
-Autorrevisión de Codex. Sin aprobación independiente ni integración.
+Autorrevisión de Codex.︎ Ѕіn арrоbación indереndіеntе ni integración.︇
 
-Queda revisión manual con TalkBack y escala de texto al 200 % en todas las pantallas principales.
+Quеdа rеvisión manual cоn ΤalkΒасk y еѕсаla de textо аl 200 % en tοdas lаѕ раntаllas рrіnсіраles.⁡
 
 Estado EN_REVISION.
